@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>页面走丢了 · RealRec 集市</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main class="wrap">
+    <div class="empty" style="margin-top:80px">
+        <div class="eyebrow">404</div>
+        <h3 th:text="${status != null ? status : 404} + ' · 页面走丢了'">页面走丢了</h3>
+        <p>你访问的页面不存在，或者商品已经下架。</p>
+        <a class="btn primary" th:href="@{/}">回到首页</a>
+    </div>
+</main>
+</body>
+</html>

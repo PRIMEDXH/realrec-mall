@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head(${product.name})}"></head>
+<body th:attr="data-view-id=${product.id}">
+<header th:replace="~{fragments/common :: header('products')}"></header>
+
+<main class="wrap">
+    <div class="crumb">
+        <a th:href="@{/}">首页</a> /
+        <a th:href="@{/products(category=${product.categoryKey})}" th:text="${product.category}">分类</a> /
+        <span th:text="${product.name}">商品</span>
+    </div>
+
+    <section class="detail">
+        <div class="detail-art">
+            <div th:replace="~{fragments/common :: art(${product}, 'lg')}"></div>
+        </div>
+        <div class="detail-info">
+            <div class="detail-cat"><span class="dot"></span><span th:text="${product.category}">分类</span></div>
+            <h1 th:text="${product.name}">商品名称</h1>
+            <p class="detail-desc" th:text="${product.description}">商品描述</p>
+
+            <div class="detail-price">
+                <div class="p"><em>¥</em><span th:text="${#numbers.formatDecimal(product.price,0,0)}">99</span></div>
+                <s th:if="${product.originalPrice > product.price}" th:text="'¥' + ${#numbers.formatDecimal(product.originalPrice,0,0)}">129</s>
+                <span class="save" th:if="${product.originalPrice > product.price}"
+                      th:text="|省 ¥${#numbers.formatDecimal(product.originalPrice - product.price,0,0)}|">省 30</span>
+            </div>
+
+            <div class="detail-meta">
+                <span><b th:text="${product.rating}">4.8</b> 分</span>
+                <span>已售 <b th:text="${product.sales}">300</b></span>
+                <span>实时推荐 · <b th:text="${explain.matchPercent} + '%'">92%</b> 匹配</span>
+            </div>
+
+            <div class="detail-tags">
+                <span th:each="tag : ${product.tagList}" th:text="${tag}">标签</span>
+            </div>
+
+            <div class="detail-actions">
+                <button class="btn ghost fav" type="button" data-fav
+                        th:attr="data-id=${product.id}" th:classappend="${favorite} ? 'on'">
+                    收藏
+                </button>
+                <button class="btn ghost" type="button" data-dislike th:attr="data-id=${product.id}">
+                    不感兴趣
+                </button>
+                <a class="btn ghost" th:href="@{/products(category=${product.categoryKey})}">看同类</a>
+            </div>
+
+            <div class="why-panel">
+                <div class="why-title">
+                    为什么推荐给你
+                    <span th:text="${explain.channelLabel}">相似用户</span>
+                </div>
+                <div class="why-reason" th:text="${explain.reason}">推荐理由</div>
+                <div class="bars">
+                    <div class="bar-row">
+                        <span>共现 CF</span>
+                        <div class="bar"><i th:style="'width:' + ${explain.cfPercent} + '%'"></i></div>
+                        <span th:text="${explain.cfPercent} + '%'">45%</span>
+                    </div>
+                    <div class="bar-row">
+                        <span>内容标签</span>
+                        <div class="bar"><i th:style="'width:' + ${explain.contentPercent} + '%'"></i></div>
+                        <span th:text="${explain.contentPercent} + '%'">35%</span>
+                    </div>
+                    <div class="bar-row">
+                        <span>实时热度</span>
+                        <div class="bar"><i th:style="'width:' + ${explain.hotPercent} + '%'"></i></div>
+                        <span th:text="${explain.hotPercent} + '%'">20%</span>
+                    </div>
+                </div>
+                <div class="tags" th:if="${topTags.size() > 0}">
+                    <span th:each="t : ${topTags}" th:text="'#' + ${t}">#咖啡</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" th:if="${similar.size() > 0}">
+        <div class="section-head">
+            <div>
+                <div class="eyebrow">SIMILAR</div>
+                <h2>相似商品</h2>
+            </div>
+            <a th:href="@{/products(category=${product.categoryKey})}">更多同类 →</a>
+        </div>
+        <div class="grid">
+            <th:block th:each="r : ${similar}">
+                <div th:replace="~{fragments/common :: card(${r.product}, ${r.reason}, ${r.matchPercent}, ${r.channelLabel})}"></div>
+            </th:block>
+        </div>
+    </section>
+
+    <section class="section" th:if="${because.size() > 0}">
+        <div class="section-head">
+            <div>
+                <div class="eyebrow">BECAUSE YOU VIEWED</div>
+                <h2>因为你最近看过</h2>
+            </div>
+        </div>
+        <div class="rail">
+            <a class="mini" th:each="r : ${because}" th:href="@{/product/{id}(id=${r.product.id})}" data-track th:attr="data-id=${r.product.id}">
+                <div th:replace="~{fragments/common :: art(${r.product}, 'xs')}"></div>
+                <div>
+                    <div class="mname" th:text="${r.product.name}">商品</div>
+                    <div class="mprice" th:text="'¥' + ${#numbers.formatDecimal(r.product.price,0,0)}">¥99</div>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    <section class="section" th:if="${recent.size() > 0}">
+        <div class="section-head">
+            <div>
+                <h2>继续逛</h2>
+            </div>
+            <a th:href="@{/products}">全部商品 →</a>
+        </div>
+        <div class="rail">
+            <a class="mini" th:each="p : ${recent}" th:href="@{/product/{id}(id=${p.id})}" data-track th:attr="data-id=${p.id}">
+                <div th:replace="~{fragments/common :: art(${p}, 'xs')}"></div>
+                <div>
+                    <div class="mname" th:text="${p.name}">商品</div>
+                    <div class="mprice" th:text="'¥' + ${#numbers.formatDecimal(p.price,0,0)}">¥99</div>
+                </div>
+            </a>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+<nav th:replace="~{fragments/common :: bottomNav('products')}"></nav>
+</body>
+</html>

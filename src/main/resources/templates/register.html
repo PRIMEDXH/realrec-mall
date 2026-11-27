@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('注册')}"></head>
+<body>
+<header th:replace="~{fragments/common :: header('login')}"></header>
+
+<main class="wrap">
+    <div class="auth">
+        <aside class="auth-side">
+            <div>
+                <div class="eyebrow">NEW HERE</div>
+                <h1>从冷启动开始，<br>慢慢被推荐懂。</h1>
+                <p>注册后没有任何历史行为，系统会先用热门榜单接住你；当你开始浏览、收藏，内容与共现召回会逐步接管，首页会越来越像你。</p>
+            </div>
+            <div class="auth-quote">新用户 · 热门兜底 · 行为驱动</div>
+        </aside>
+        <section class="auth-form">
+            <h2>注册</h2>
+            <p class="hint">用户名 3-16 位小写字母、数字或下划线，密码至少 6 位。</p>
+            <div class="alert" th:if="${error}" th:text="${error}">注册失败</div>
+            <form th:action="@{/register}" method="post">
+                <div class="field">
+                    <label for="username">用户名</label>
+                    <input id="username" name="username" type="text" autocomplete="username"
+                           placeholder="例如 xiaobei" th:value="${username}" required>
+                </div>
+                <div class="field">
+                    <label for="nickname">昵称（可选）</label>
+                    <input id="nickname" name="nickname" type="text" placeholder="你希望被怎么称呼"
+                           th:value="${nickname}">
+                </div>
+                <div class="field">
+                    <label for="password">密码</label>
+                    <input id="password" name="password" type="password" autocomplete="new-password"
+                           placeholder="至少 6 位" required>
+                </div>
+                <button class="btn primary" type="submit">创建账号</button>
+            </form>
+            <p class="auth-switch">已经有账号？<a th:href="@{/login}">去登录</a></p>
+        </section>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

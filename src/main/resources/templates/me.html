@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('我的')}"></head>
+<body>
+<header th:replace="~{fragments/common :: header('me')}"></header>
+
+<main class="wrap">
+    <section class="profile">
+        <span class="avatar" th:style="'background:' + ${me.avatarColor}" th:text="${#strings.substring(me.nickname,0,1)}">北</span>
+        <div>
+            <h1 th:text="${me.nickname}">小北</h1>
+            <div class="bio" th:text="${me.bio}">喜欢慢慢挑，也喜欢被懂。</div>
+            <div class="tags" th:if="${topTags.size() > 0}" style="margin-top:8px">
+                <span th:each="t : ${topTags}" th:text="'# ' + ${t}" style="background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:#E7E1D6"># 咖啡</span>
+            </div>
+        </div>
+        <div class="stats">
+            <div><b th:text="${stats.all}">23</b><span>行为</span></div>
+            <div><b th:text="${stats.favorite}">2</b><span>收藏</span></div>
+            <div><b th:text="${stats.dislike}">0</b><span>不感兴趣</span></div>
+        </div>
+    </section>
+
+    <div class="guest-banner" th:if="${guest}">
+        <span>你正在用演示账号浏览。登录或注册后，浏览、收藏和不感兴趣都会记到你自己名下。</span>
+        <a class="btn small" th:href="@{/login}">登录 / 注册</a>
+    </div>
+
+    <section class="section">
+        <div class="section-head">
+            <div>
+                <div class="eyebrow">TASTE PROFILE</div>
+                <h2>你的口味画像</h2>
+                <p>按互动次数与行为权重统计，越近的行为权重越高。</p>
+            </div>
+            <a th:href="@{/products}">去发现更多 →</a>
+        </div>
+        <div class="two-col" style="margin-top:0;align-items:start">
+            <div class="panel">
+                <div class="panel-title">
+                    <h2>喜欢和中意的商品类型</h2>
+                    <span style="font-size:10px;color:var(--muted)">TOP 3</span>
+                </div>
+                <div class="type-grid" th:if="${favoriteCategories.size() > 0}">
+                    <div class="type-card" th:each="c : ${favoriteCategories}" th:style="'--c:' + ${c.color}">
+                        <div class="tc-name" th:text="${c.name}">咖啡茶饮</div>
+                        <div class="tc-count" th:text="${c.count} + ' 次'">8 次</div>
+                        <div class="tc-share" th:text="'占总互动 ' + ${c.sharePercent} + '%'">占总互动 32%</div>
+                    </div>
+                </div>
+                <div th:if="${favoriteCategories.size() == 0}" style="font-size:12px;color:var(--muted);padding:8px 0">
+                    还没有足够的互动，先去逛逛，系统会慢慢认识你。
+                </div>
+                <p style="font-size:11px;color:var(--muted);line-height:1.8;margin:14px 0 0">
+                    类型偏好同时影响首页的内容召回，并会随着每次浏览、收藏和“不感兴趣”实时变化。
+                </p>
+            </div>
+            <div class="panel">
+                <div class="panel-title">
+                    <h2>分类互动次数</h2>
+                    <span style="font-size:10px;color:var(--muted)">全部行为</span>
+                </div>
+                <div class="cat-stat" th:each="c : ${categoryStats}">
+                    <span class="cs-name" th:text="${c.name}">分类</span>
+                    <div class="cs-bar"><i th:style="'width:' + ${c.sharePercent} + '%;background:' + ${c.color}"></i></div>
+                    <span class="cs-count" th:text="${c.count} + ' 次'">3 次</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="panel-title">
+            <h2>我的收藏</h2>
+            <a th:href="@{/favorites}">查看全部 →</a>
+        </div>
+        <div class="rail" th:if="${favorites.size() > 0}">
+            <a class="mini" th:each="p : ${favorites}" th:href="@{/product/{id}(id=${p.id})}" data-track th:attr="data-id=${p.id}">
+                <div th:replace="~{fragments/common :: art(${p}, 'xs')}"></div>
+                <div>
+                    <div class="mname" th:text="${p.name}">商品</div>
+                    <div class="mprice" th:text="'¥' + ${#numbers.formatDecimal(p.price,0,0)}">¥99</div>
+                </div>
+            </a>
+        </div>
+        <div class="empty" th:if="${favorites.size() == 0}" style="padding:34px 20px">
+            <p style="margin:0">还没有收藏，去首页看看推荐。</p>
+        </div>
+    </section>
+
+    <section class="two-col" style="align-items:start">
+        <div class="panel">
+            <div class="panel-title">
+                <h2>最近行为</h2>
+                <span style="font-size:10px;color:var(--muted)">实时写入</span>
+            </div>
+            <div class="timeline" th:if="${history.size() > 0}">
+                <a class="tl-row" th:each="item : ${history}" th:href="@{/product/{id}(id=${item.product.id})}" data-track th:attr="data-id=${item.product.id}">
+                    <span class="tl-dot" th:classappend="${item.tone}"></span>
+                    <div class="tl-main">
+                        <div class="tn" th:text="${item.product.name}">商品</div>
+                        <div class="ta" th:text="${item.action} + ' · ' + ${item.product.category}">浏览 · 分类</div>
+                    </div>
+                    <span class="tl-time" th:text="${item.time}">刚刚</span>
+                </a>
+            </div>
+            <div th:if="${history.size() == 0}" style="font-size:12px;color:var(--muted);padding:10px 0">
+                还没有行为记录。
+            </div>
+        </div>
+        <div class="panel">
+            <div class="panel-title">
+                <h2>偏好标签</h2>
+                <a th:href="@{/algorithm}">怎么算的 →</a>
+            </div>
+            <p style="font-size:11.5px;color:var(--muted);margin:0 0 8px">来自最近的行为加权，会随时间衰减。</p>
+            <div class="tags" th:if="${topTags.size() > 0}">
+                <span th:each="t : ${topTags}" th:text="'# ' + ${t}"># 咖啡</span>
+            </div>
+            <div th:if="${topTags.size() == 0}" style="font-size:12px;color:var(--muted)">还没有足够的偏好数据。</div>
+            <div class="hr" style="margin:16px 0 4px"></div>
+            <div class="bars" style="margin-top:8px">
+                <div class="bar-row"><span>共现 CF</span><div class="bar"><i style="width:45%"></i></div><span>45%</span></div>
+                <div class="bar-row"><span>内容标签</span><div class="bar"><i style="width:35%"></i></div><span>35%</span></div>
+                <div class="bar-row"><span>实时热度</span><div class="bar"><i style="width:20%"></i></div><span>20%</span></div>
+            </div>
+            <p style="font-size:11px;color:var(--muted);line-height:1.8;margin:12px 0 0">
+                三路候选归一化后融合，行为越近权重越高。每次浏览、收藏或不感兴趣，都会立刻改变下一轮推荐。
+            </p>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-head">
+            <div>
+                <div class="eyebrow">FOR YOU</div>
+                <h2>根据你的行为，继续推荐</h2>
+            </div>
+            <a th:href="@{/}">回到首页 →</a>
+        </div>
+        <div class="grid">
+            <th:block th:each="r : ${rec.items}">
+                <div th:replace="~{fragments/common :: card(${r.product}, ${r.reason}, ${r.matchPercent}, ${r.channelLabel})}"></div>
+            </th:block>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+<nav th:replace="~{fragments/common :: bottomNav('me')}"></nav>
+</body>
+</html>

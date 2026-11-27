@@ -1,0 +1,42 @@
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: framework
+  servlet:
+    session:
+      tracking-modes: cookie
+      cookie:
+        http-only: true
+        same-site: lax
+  compression:
+    enabled: true
+
+spring:
+  application:
+    name: realrec-mall
+  datasource:
+    url: jdbc:h2:file:./data/realrec;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: false
+  thymeleaf:
+    cache: false
+  h2:
+    console:
+      enabled: false
+      path: /h2-console
+  web:
+    resources:
+      cache:
+        period: 0
+
+logging:
+  level:
+    root: INFO
+    com.realrec.mall: INFO

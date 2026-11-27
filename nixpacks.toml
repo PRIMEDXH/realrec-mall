@@ -1,0 +1,5 @@
+[phases.build]
+cmds = ["mvn -q -DskipTests package"]
+
+[start]
+cmd = "java -jar target/realrec-mall-1.0.0.jar --server.port=$PORT"

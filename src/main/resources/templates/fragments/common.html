@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#F4F1EA">
+    <title th:text="${title} + ' · RealRec 集市'">RealRec 集市</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script defer th:src="@{/js/app.js}"></script>
+</head>
+<body>
+
+<header class="site-head" th:fragment="header(active)">
+    <div class="head-inner">
+        <a class="brand" th:href="@{/}">
+            <span class="brand-mark">R</span>
+            <span class="brand-text">RealRec<small>集市</small></span>
+        </a>
+        <form class="search" th:action="@{/products}" method="get" role="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="6.5"></circle>
+                <path d="m16 16 4 4"></path>
+            </svg>
+            <input type="search" name="q" placeholder="搜索商品、标签或分类" th:value="${q}" aria-label="搜索">
+            <button type="submit">搜索</button>
+        </form>
+        <nav class="topnav" aria-label="主导航">
+            <a th:href="@{/}" th:classappend="${active == 'home'} ? 'on'">首页</a>
+            <a th:href="@{/products}" th:classappend="${active == 'products'} ? 'on'">全部商品</a>
+            <a th:href="@{/algorithm}" th:classappend="${active == 'algorithm'} ? 'on'">推荐说明</a>
+        </nav>
+        <div class="head-user">
+            <a class="icon-link" th:href="@{/favorites}" aria-label="我的收藏">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M12 20s-7-4.4-7-9.2A4.1 4.1 0 0 1 12 7a4.1 4.1 0 0 1 7 3.8C19 15.6 12 20 12 20Z"></path>
+                </svg>
+                <span class="badge" th:if="${favoriteCount > 0}" th:text="${favoriteCount}"></span>
+            </a>
+            <div class="user-actions" th:if="${guest}">
+                <span class="demo-chip">演示账号</span>
+                <a class="btn tiny" th:href="@{/login}">登录</a>
+            </div>
+            <div class="user-actions" th:if="${!guest}">
+                <a class="mini-user" th:href="@{/me}">
+                    <span class="avatar" th:style="'background:' + ${me.avatarColor}" th:text="${#strings.substring(me.nickname,0,1)}"></span>
+                    <span th:text="${me.nickname}">用户</span>
+                </a>
+                <form th:action="@{/logout}" method="post">
+                    <button class="linkbtn" type="submit">退出</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</header>
+
+<footer class="site-foot" th:fragment="footer">
+    <div class="foot-inner">
+        <div>
+            <div class="foot-brand">RealRec 集市</div>
+            <p>实时推荐 × 轻电商演示 · Spring Boot · H2</p>
+        </div>
+        <div class="foot-links">
+            <a th:href="@{/}">首页</a>
+            <a th:href="@{/products}">全部商品</a>
+            <a th:href="@{/favorites}">收藏</a>
+            <a th:href="@{/algorithm}">推荐说明</a>
+        </div>
+    </div>
+</footer>
+
+<nav class="bottomnav" th:fragment="bottomNav(active)">
+    <a th:href="@{/}" th:classappend="${active == 'home'} ? 'on'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M4 10.5 12 4l8 6.5V20h-5v-6H9v6H4z"></path>
+        </svg>
+        <span>首页</span>
+    </a>
+    <a th:href="@{/products}" th:classappend="${active == 'products'} ? 'on'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="4" y="4" width="6.5" height="6.5" rx="1.5"></rect>
+            <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"></rect>
+            <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"></rect>
+            <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"></rect>
+        </svg>
+        <span>分类</span>
+    </a>
+    <a th:href="@{/favorites}" th:classappend="${active == 'favorites'} ? 'on'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 20s-7-4.4-7-9.2A4.1 4.1 0 0 1 12 7a4.1 4.1 0 0 1 7 3.8C19 15.6 12 20 12 20Z"></path>
+        </svg>
+        <span>收藏</span>
+    </a>
+    <a th:href="@{/me}" th:classappend="${active == 'me'} ? 'on'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="8" r="3.5"></circle>
+            <path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"></path>
+        </svg>
+        <span>我的</span>
+    </a>
+</nav>
+
+<div class="art" th:fragment="art(p, size)" th:classappend="${size} + ' v' + ${p.id % 4}" th:style="'--art:' + ${p.color}">
+    <span class="art-mono" th:text="${#strings.substring(p.name,0,1)}">物</span>
+    <span class="art-line"></span>
+    <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2"
+         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <g th:switch="${p.categoryKey}">
+            <g th:case="'commute'">
+                <path d="M16 24h32v26a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4V24Z"></path>
+                <path d="M24 24v-4a8 8 0 0 1 16 0v4"></path>
+                <path d="M24 37h16"></path>
+            </g>
+            <g th:case="'coffee'">
+                <path d="M16 22h26v14a10 10 0 0 1-10 10h-6a10 10 0 0 1-10-10V22Z"></path>
+                <path d="M42 26h4a6 6 0 0 1 0 12h-4"></path>
+                <path d="M25 14c-2 3 2 4 0 7"></path>
+                <path d="M33 14c-2 3 2 4 0 7"></path>
+            </g>
+            <g th:case="'kitchen'">
+                <path d="M14 26h36v12a10 10 0 0 1-10 10H24a10 10 0 0 1-10-10V26Z"></path>
+                <path d="M10 26h44"></path>
+                <path d="M24 20c-2-3 2-4 0-7"></path>
+                <path d="M32 20c-2-3 2-4 0-7"></path>
+            </g>
+            <g th:case="'home'">
+                <path d="M24 50h16"></path>
+                <path d="M26 50c-2-10 0-16 6-20 6 4 8 10 6 20"></path>
+                <path d="M32 30V18"></path>
+                <path d="M32 24c-6 0-9-4-9-9 6 0 9 4 9 9Z"></path>
+                <path d="M32 22c5 0 8-4 8-8-5 0-8 3-8 8Z"></path>
+            </g>
+            <g th:case="'sport'">
+                <path d="M36 8 18 36h12l-2 20 18-28H34l2-20Z"></path>
+            </g>
+            <g th:case="'digital'">
+                <rect x="14" y="16" width="36" height="24" rx="3"></rect>
+                <path d="M8 46h48"></path>
+                <path d="M27 40h10"></path>
+            </g>
+            <g th:case="'care'">
+                <path d="M32 10s14 15 14 24a14 14 0 0 1-28 0c0-9 14-24 14-24Z"></path>
+                <path d="M26 38a6 6 0 0 0 6 6"></path>
+            </g>
+            <g th:case="'pet'">
+                <circle cx="24" cy="22" r="4"></circle>
+                <circle cx="34" cy="18" r="4"></circle>
+                <circle cx="44" cy="24" r="4"></circle>
+                <path d="M20 38c0-8 6-12 12-12s12 4 12 12c0 6-5 9-12 9s-12-3-12-9Z"></path>
+            </g>
+        </g>
+    </svg>
+    <span class="art-cat" th:text="${p.category}">分类</span>
+</div>
+
+<article class="pcard" th:fragment="card(p, reason, match, channel)">
+    <div class="pmedia">
+        <a class="pmedia-link" th:href="@{/product/{id}(id=${p.id})}" data-track th:attr="data-id=${p.id}">
+            <div th:replace="~{fragments/common :: art(${p}, 'sm')}"></div>
+        </a>
+        <button class="heart" type="button" data-fav th:attr="data-id=${p.id}"
+                th:classappend="${favoriteIds.contains(p.id)} ? 'on'" aria-label="收藏">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M12 20s-7-4.4-7-9.2A4.1 4.1 0 0 1 12 7a4.1 4.1 0 0 1 7 3.8C19 15.6 12 20 12 20Z"></path>
+            </svg>
+        </button>
+    </div>
+    <div class="pbody">
+        <div class="ptop">
+            <span class="cat" th:text="${p.category}">分类</span>
+            <span class="match" th:if="${match != null}" th:text="'匹配 ' + ${match} + '%'">匹配 92%</span>
+        </div>
+        <a class="pname" th:href="@{/product/{id}(id=${p.id})}" data-track
+           th:attr="data-id=${p.id}" th:text="${p.name}">商品名称</a>
+        <div class="preason" th:if="${reason != null}">
+            <span class="rdot"></span>
+            <span class="ptext" th:text="${reason}">推荐理由</span>
+            <span class="rchan" th:if="${channel != null}" th:text="${channel}">相似用户</span>
+        </div>
+        <div class="pmeta">
+            <span class="star">★</span><span th:text="${p.rating}">4.8</span>
+            <span class="sep">·</span><span th:text="'已售 ' + ${p.sales}">已售 300</span>
+        </div>
+        <div class="prow">
+            <div class="price"><em>¥</em><span th:text="${#numbers.formatDecimal(p.price,0,0)}">99</span>
+                <s th:if="${p.originalPrice > p.price}" th:text="'¥' + ${#numbers.formatDecimal(p.originalPrice,0,0)}">129</s>
+            </div>
+            <span class="ship">包邮</span>
+        </div>
+    </div>
+</article>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+</body>
+</html>

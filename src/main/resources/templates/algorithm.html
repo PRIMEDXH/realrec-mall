@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('推荐说明')}"></head>
+<body>
+<header th:replace="~{fragments/common :: header('algorithm')}"></header>
+
+<main class="wrap">
+    <section class="algo-hero">
+        <div class="algo-lead">
+            <div class="eyebrow">HOW IT WORKS</div>
+            <h1>这件商品，<br>为什么推荐给你？</h1>
+            <p>每次请求都会重新计算三路候选：相似用户的共现行为、与你偏好相近的内容标签、以及近 24 小时的热度。三路归一化后按 45% / 35% / 20% 融合，去重、限额，再补足到 8-12 件。</p>
+            <div class="flow">
+                <span class="flow-step">行为写回</span><span class="flow-arrow">→</span>
+                <span class="flow-step">三路召回</span><span class="flow-arrow">→</span>
+                <span class="flow-step">归一化融合</span><span class="flow-arrow">→</span>
+                <span class="flow-step">去重限额</span><span class="flow-arrow">→</span>
+                <span class="flow-step">TopN</span>
+            </div>
+        </div>
+        <div class="algo-metrics">
+            <div class="metric-box">
+                <div class="ml">本次生成</div>
+                <div class="mv" th:text="${rec.items.size()}">8</div>
+                <div class="ms">件推荐</div>
+            </div>
+            <div class="metric-box">
+                <div class="ml">计算耗时</div>
+                <div class="mv" th:text="${rec.latencyMs} + 'ms'">2ms</div>
+                <div class="ms">进程内实时计算</div>
+            </div>
+            <div class="metric-box">
+                <div class="ml">用户状态</div>
+                <div class="mv" th:text="${rec.coldStart ? '冷启动' : '个性化'}">个性化</div>
+                <div class="ms" th:text="${rec.coldStart ? '热门兜底' : '基于历史行为'}">基于历史行为</div>
+            </div>
+            <div class="metric-box">
+                <div class="ml">偏好标签</div>
+                <div class="mv" th:text="${topTags.size()}">5</div>
+                <div class="ms">个正在生效</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="algo-grid">
+        <div class="algo-card">
+            <div class="ac-top">
+                <h3>共现召回 · CF</h3>
+                <span class="w" th:text="${#numbers.formatDecimal(weights.cf,1,2)}">0.45</span>
+            </div>
+            <p>找到和你交互过同一商品的用户，把他们还看过的商品作为候选。行为越近、越重，贡献越大。</p>
+        </div>
+        <div class="algo-card">
+            <div class="ac-top">
+                <h3>内容召回 · Content</h3>
+                <span class="w" th:text="${#numbers.formatDecimal(weights.content,1,2)}">0.35</span>
+            </div>
+            <p>按商品标签与类目计算偏好，标签越常出现、越近期，权重越高，适合解释“为什么是它”。</p>
+        </div>
+        <div class="algo-card">
+            <div class="ac-top">
+                <h3>热度召回 · Hot</h3>
+                <span class="w" th:text="${#numbers.formatDecimal(weights.hot,1,2)}">0.20</span>
+            </div>
+            <p>统计近 24 小时的浏览、点击与收藏，做时间衰减。冷启动、候选不足时由它兜底。</p>
+        </div>
+    </section>
+
+    <section class="two-col">
+        <div class="panel">
+            <div class="panel-title">
+                <h2>本次推荐的通道构成</h2>
+                <span style="font-size:10px;color:var(--muted)" th:text="${rec.generatedLabel} + ' 生成'">14:32 生成</span>
+            </div>
+            <div class="bar-row" style="grid-template-columns:70px 1fr 40px">
+                <span>共现 CF</span>
+                <div class="bar"><i th:style="'width:' + ${rec.getChannelShare('CF')} + '%'"></i></div>
+                <span th:text="${rec.getChannelCount('CF')} + ' 件'">4 件</span>
+            </div>
+            <div class="bar-row" style="grid-template-columns:70px 1fr 40px">
+                <span>内容标签</span>
+                <div class="bar"><i th:style="'width:' + ${rec.getChannelShare('CONTENT')} + '%'"></i></div>
+                <span th:text="${rec.getChannelCount('CONTENT')} + ' 件'">3 件</span>
+            </div>
+            <div class="bar-row" style="grid-template-columns:70px 1fr 40px">
+                <span>实时热度</span>
+                <div class="bar"><i th:style="'width:' + ${rec.getChannelShare('HOT')} + '%'"></i></div>
+                <span th:text="${rec.getChannelCount('HOT')} + ' 件'">1 件</span>
+            </div>
+            <p style="font-size:11px;color:var(--muted);line-height:1.8;margin:12px 0 0">
+                主导通道按单件商品的最高归一化得分判定；通道构成会随你的下一次点击变化。
+            </p>
+            <div class="tags" th:if="${topTags.size() > 0}" style="margin-top:10px">
+                <span th:each="t : ${topTags}" th:text="'# ' + ${t}"># 咖啡</span>
+            </div>
+        </div>
+        <div class="panel">
+            <div class="panel-title">
+                <h2>推荐解释</h2>
+                <span style="font-size:10px;color:var(--muted)">逐条可追溯</span>
+            </div>
+            <p style="font-size:11.5px;color:var(--muted);line-height:1.8;margin:0 0 8px">
+                每条推荐都保留主导通道与理由。你可以在商品卡上看到它，在详情页看到三路得分。
+            </p>
+            <div class="tags">
+                <span>匹配度 = 融合得分映射</span>
+                <span>已交互商品不重复推荐</span>
+                <span>同类目最多 3 件</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="panel">
+            <div class="panel-title">
+                <h2>当前用户的推荐明细</h2>
+                <a th:href="@{/}">去首页验证 →</a>
+            </div>
+            <table class="trace-table">
+                <thead>
+                <tr><th>商品</th><th>通道</th><th>理由</th><th>匹配</th><th>得分</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${rec.items}">
+                    <td class="tname"><a th:href="@{/product/{id}(id=${r.product.id})}" th:text="${r.product.name}">商品</a></td>
+                    <td><span class="tchan" th:text="${r.channelLabel}">相似用户</span></td>
+                    <td class="treason" th:text="${r.reason}">理由</td>
+                    <td class="tscore" th:text="${r.matchPercent} + '%'">92%</td>
+                    <td class="tscore" th:text="${#numbers.formatDecimal(r.score,0,3)}">0.921</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+<nav th:replace="~{fragments/common :: bottomNav('algorithm')}"></nav>
+</body>
+</html>

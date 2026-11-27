@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('首页')}"></head>
+<body>
+<header th:replace="~{fragments/common :: header('home')}"></header>
+
+<main class="wrap">
+    <section class="hero">
+        <div class="hero-main">
+            <div class="eyebrow">REAL-TIME RECOMMENDER</div>
+            <h1>懂你此刻，<br>想逛的。</h1>
+            <p>三路召回实时计算，每一次点击都会改变下一页。这里没有千篇一律的榜单，只有正在更新的你。</p>
+            <div class="hero-actions">
+                <a class="btn primary" href="#rec">开始逛</a>
+                <a class="btn ghost" th:href="@{/algorithm}">看看算法怎么想</a>
+            </div>
+            <div class="hero-tags" th:if="${topTags.size() > 0}">
+                <span th:each="t : ${topTags}" th:text="'#' + ${t}">#咖啡</span>
+            </div>
+        </div>
+        <div class="hero-art">
+            <div class="hero-tile t1" th:if="${hero.size() > 0}" th:with="p=${hero[0]}">
+                <div th:replace="~{fragments/common :: art(${p}, '')}"></div>
+            </div>
+            <div class="hero-tile t2" th:if="${hero.size() > 1}" th:with="p=${hero[1]}">
+                <div th:replace="~{fragments/common :: art(${p}, '')}"></div>
+            </div>
+            <div class="hero-tile t3" th:if="${hero.size() > 2}" th:with="p=${hero[2]}">
+                <div th:replace="~{fragments/common :: art(${p}, '')}"></div>
+            </div>
+        </div>
+    </section>
+
+    <nav class="cat-strip" aria-label="分类">
+        <a th:href="@{/products}">全部</a>
+        <a th:each="c : ${categories}" th:href="@{/products(category=${c.key})}">
+            <span th:text="${c.name}">分类</span>
+        </a>
+    </nav>
+
+    <section class="section" th:if="${repeatViews.size() > 0}">
+        <div class="section-head">
+            <div>
+                <div class="eyebrow">KEEP WATCHING</div>
+                <h2>你最近常看</h2>
+                <p>同一件商品多次浏览后，会回到首页，方便继续关注。</p>
+            </div>
+            <a th:href="@{/products}">去逛逛 →</a>
+        </div>
+        <div class="grid">
+            <th:block th:each="rv : ${repeatViews}">
+                <div th:replace="~{fragments/common :: card(${rv.product}, ${rv.reason}, null, '常看')}"></div>
+            </th:block>
+        </div>
+    </section>
+
+    <section class="section" id="rec">
+        <div class="section-head">
+            <div>
+                <div class="eyebrow">FOR YOU</div>
+                <h2 th:text="${guest ? '为你推荐 · 演示用户' : '为你推荐'}">为你推荐</h2>
+                <p th:text="|基于 ${behaviorCount} 次行为 · ${rec.latencyMs} ms 生成 · ${rec.generatedLabel} 更新|">实时生成</p>
+            </div>
+            <a class="btn small" th:href="@{/(refresh=${refresh + 1})}">换一批</a>
+        </div>
+        <div class="grid">
+            <th:block th:each="r : ${rec.items}">
+                <div th:replace="~{fragments/common :: card(${r.product}, ${r.reason}, ${r.matchPercent}, ${r.channelLabel})}"></div>
+            </th:block>
+        </div>
+    </section>
+
+    <section class="section" th:if="${because.size() > 0}">
+        <div class="section-head">
+            <div>
+                <div class="eyebrow">BECAUSE YOU VIEWED</div>
+                <h2>因为你最近看过</h2>
+            </div>
+            <a th:href="@{/products}">继续逛 →</a>
+        </div>
+        <div class="rail">
+            <a class="mini" th:each="r : ${because}" th:href="@{/product/{id}(id=${r.product.id})}" data-track th:attr="data-id=${r.product.id}">
+                <div th:replace="~{fragments/common :: art(${r.product}, 'xs')}"></div>
+                <div>
+                    <div class="mname" th:text="${r.product.name}">商品</div>
+                    <div class="mprice" th:text="'¥' + ${#numbers.formatDecimal(r.product.price,0,0)}">¥99</div>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    <section class="two-col">
+        <div class="panel">
+            <div class="section-head">
+                <h2>实时热榜</h2>
+                <span>近 24 小时 · 每 5 分钟更新</span>
+            </div>
+            <a class="rank-row" th:each="h : ${hot}" th:href="@{/product/{id}(id=${h.product.id})}" data-track th:attr="data-id=${h.product.id}" style="display:flex">
+                <span class="rank-no" th:text="${hStat.count < 10 ? '0' + hStat.count : hStat.count}">01</span>
+                <span class="rank-name" th:text="${h.product.name}">商品</span>
+                <span class="rank-tag" th:text="${h.product.category}">分类</span>
+                <span class="rank-heat" th:text="${h.hotPercent} + '°'">88°</span>
+            </a>
+        </div>
+        <div class="panel">
+            <div class="section-head">
+                <h2>继续逛</h2>
+                <span>最近浏览</span>
+            </div>
+            <div th:if="${recent.size() == 0}" style="font-size:12px;color:var(--muted);padding:12px 0">
+                还没有浏览记录，点开一件商品试试。
+            </div>
+            <a class="recent-row" th:each="p : ${recent}" th:href="@{/product/{id}(id=${p.id})}" data-track th:attr="data-id=${p.id}" style="display:flex">
+                <div th:replace="~{fragments/common :: art(${p}, 'xs')}"></div>
+                <div class="recent-meta">
+                    <div class="rn" th:text="${p.name}">商品</div>
+                    <div class="rc" th:text="${p.category} + ' · 已售 ' + ${p.sales}">分类</div>
+                </div>
+                <span class="recent-arrow">›</span>
+            </a>
+        </div>
+    </section>
+
+    <section class="algo-note">
+        <div class="an-text">
+            <strong>这件商品，为什么会出现在这里？</strong>
+            <span>共现、内容、热度三路候选按权重融合，实时行为写回后立即影响下一次推荐。</span>
+        </div>
+        <div class="chan-chips">
+            <span class="chan-chip">共现<b>45%</b></span>
+            <span class="chan-chip">内容<b>35%</b></span>
+            <span class="chan-chip">热度<b>20%</b></span>
+            <a class="btn small" th:href="@{/algorithm}">推荐说明</a>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+<nav th:replace="~{fragments/common :: bottomNav('home')}"></nav>
+</body>
+</html>

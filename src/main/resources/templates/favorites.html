@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('我的收藏')}"></head>
+<body>
+<header th:replace="~{fragments/common :: header('favorites')}"></header>
+
+<main class="wrap">
+    <h1 class="page-title">我的收藏</h1>
+    <p class="page-sub" th:text="|${items.size()} 件商品 · 收藏会进入你的推荐依据|">0 件商品</p>
+
+    <div class="guest-banner" th:if="${guest}">
+        <span>当前展示的是演示账号「小北」的收藏。登录后，收藏会记录到你自己名下。</span>
+        <a class="btn small" th:href="@{/login}">去登录</a>
+    </div>
+
+    <div class="grid" th:if="${items.size() > 0}" style="margin-top:18px">
+        <th:block th:each="p : ${items}">
+            <div th:replace="~{fragments/common :: card(${p}, null, null, null)}"></div>
+        </th:block>
+    </div>
+
+    <div class="empty" th:if="${items.size() == 0}" style="margin-top:18px">
+        <h3>还没有收藏</h3>
+        <p>在商品卡片或详情页点一下爱心，喜欢的商品就会留在这里。</p>
+        <a class="btn primary" th:href="@{/products}">去逛逛</a>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+<nav th:replace="~{fragments/common :: bottomNav('favorites')}"></nav>
+</body>
+</html>

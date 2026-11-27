@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('全部商品')}"></head>
+<body>
+<header th:replace="~{fragments/common :: header('products')}"></header>
+
+<main class="wrap">
+    <div class="page-head">
+        <div>
+            <div class="eyebrow">CATALOG</div>
+            <h1 th:text="${q != null and !q.isEmpty() ? '搜索：' + q : categoryName}">全部商品</h1>
+            <div class="sub" th:text="|共 ${resultCount} 件商品 · 按你的行为实时排序|">共 60 件商品</div>
+        </div>
+        <a class="btn small" th:href="@{/}">回到首页推荐</a>
+    </div>
+
+    <div class="filter-bar">
+        <span class="flabel">分类</span>
+        <div class="fchips">
+            <a th:href="@{/products(q=${q}, sort=${sort})}" th:classappend="${category == ''} ? 'on'">全部</a>
+            <a th:each="c : ${categories}"
+               th:href="@{/products(category=${c.key}, q=${q}, sort=${sort})}"
+               th:classappend="${category == c.key} ? 'on'"
+               th:text="${c.name}">分类</a>
+        </div>
+        <div class="sort-tabs">
+            <a th:href="@{/products(category=${category}, q=${q}, sort='recommend')}"
+               th:classappend="${sort == 'recommend'} ? 'on'">推荐</a>
+            <a th:href="@{/products(category=${category}, q=${q}, sort='sales')}"
+               th:classappend="${sort == 'sales'} ? 'on'">销量</a>
+            <a th:href="@{/products(category=${category}, q=${q}, sort='rating')}"
+               th:classappend="${sort == 'rating'} ? 'on'">评分</a>
+            <a th:href="@{/products(category=${category}, q=${q}, sort='price-asc')}"
+               th:classappend="${sort == 'price-asc'} ? 'on'">价格 ↑</a>
+            <a th:href="@{/products(category=${category}, q=${q}, sort='price-desc')}"
+               th:classappend="${sort == 'price-desc'} ? 'on'">价格 ↓</a>
+        </div>
+    </div>
+
+    <div class="result-line">
+        <span th:text="|${categoryName} · ${resultCount} 件|">全部商品</span>
+        <span th:if="${sort == 'recommend'}">推荐排序会随你的行为实时变化</span>
+    </div>
+
+    <div class="grid" th:if="${products.size() > 0}">
+        <th:block th:each="p : ${products}">
+            <div th:replace="~{fragments/common :: card(${p}, null, null, null)}"></div>
+        </th:block>
+    </div>
+
+    <div class="empty" th:if="${products.size() == 0}">
+        <h3>没有找到相关商品</h3>
+        <p>换个关键词，或者看看全部商品。</p>
+        <a class="btn primary" th:href="@{/products}">查看全部</a>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+<nav th:replace="~{fragments/common :: bottomNav('products')}"></nav>
+</body>
+</html>

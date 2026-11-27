@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('登录')}"></head>
+<body>
+<header th:replace="~{fragments/common :: header('login')}"></header>
+
+<main class="wrap">
+    <div class="auth">
+        <aside class="auth-side">
+            <div>
+                <div class="eyebrow">WELCOME BACK</div>
+                <h1>每一次点击，<br>都让推荐更懂你。</h1>
+                <p>登录后，浏览、收藏与不感兴趣会记录到你的账号，首页推荐会随行为实时变化。新注册用户会从热门榜单开始，逐步建立自己的口味。</p>
+            </div>
+            <div class="auth-quote">RealRec 集市 · 三路召回 · 实时融合</div>
+        </aside>
+        <section class="auth-form">
+            <h2>登录</h2>
+            <p class="hint">使用演示账号，或登录你自己的账号。</p>
+            <div class="alert" th:if="${error}" th:text="${error}">账号或密码不正确</div>
+            <form th:action="@{/login}" method="post">
+                <input type="hidden" name="next" th:value="${next}">
+                <div class="field">
+                    <label for="username">用户名</label>
+                    <input id="username" name="username" type="text" autocomplete="username"
+                           placeholder="例如 demo" th:value="${username}" required>
+                </div>
+                <div class="field">
+                    <label for="password">密码</label>
+                    <input id="password" name="password" type="password" autocomplete="current-password"
+                           placeholder="至少 6 位" required>
+                </div>
+                <button class="btn primary" type="submit">登录</button>
+            </form>
+            <div class="demo-box">
+                <div class="dt">DEMO ACCOUNTS · 密码均为 demo123</div>
+                <div class="demo-btns">
+                    <button type="button" data-demo-user="demo" data-demo-pass="demo123">小北 · demo</button>
+                    <button type="button" data-demo-user="lin" data-demo-pass="demo123">林然 · lin</button>
+                    <button type="button" data-demo-user="chen" data-demo-pass="demo123">陈默 · chen</button>
+                </div>
+            </div>
+            <p class="auth-switch">还没有账号？<a th:href="@{/register}">注册一个</a></p>
+        </section>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>
