@@ -3,7 +3,6 @@ services:
     name: realrec-mall
     runtime: docker
     plan: free
-    region: singapore
     healthCheckPath: /health
     envVars:
       - key: JAVA_TOOL_OPTIONS
