@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('特征工程 · 团队分工')}"></head>
+<body>
+<header th:replace="~{fragments/common :: header('team')}"></header>
+
+<main class="wrap">
+    <section class="role-hero" style="--c:#8A5A3B">
+        <div class="rh-main">
+            <div class="rh-role">角色 A · 特征工程</div>
+            <h1>实时特征管线</h1>
+            <p>把用户行为、商品属性和交叉关系抽取成可计算的特征，在每次推荐请求时在线拼接。当前快照由 <b th:text="${userLabel}">演示用户</b> 的实时行为生成。</p>
+            <div class="flow">
+                <span class="flow-step">行为采集</span><span class="flow-arrow">→</span>
+                <span class="flow-step">特征抽取</span><span class="flow-arrow">→</span>
+                <span class="flow-step">特征存储</span><span class="flow-arrow">→</span>
+                <span class="flow-step">在线拼接</span><span class="flow-arrow">→</span>
+                <span class="flow-step">排序模型</span>
+            </div>
+        </div>
+        <div class="rh-card">
+            <div class="rh-avatar" th:text="${#strings.substring(userLabel,0,1)}">演</div>
+            <div class="rh-name" th:text="${userLabel}">演示用户</div>
+            <div class="rh-duty">特征抽取 / 特征存储</div>
+            <div class="rh-meta">快照时间 <b th:text="${featureTime}">10:30:00</b></div>
+            <div class="rh-meta">线上模型 <b th:text="${activeModel.name}">v1.0 稳定版</b></div>
+            <a class="btn small ghost" th:href="@{/team/features}">刷新特征</a>
+        </div>
+    </section>
+
+    <section class="two-col" style="align-items:start">
+        <div class="panel">
+            <div class="panel-title">
+                <h2>在线特征快照</h2>
+                <span th:text="${featureRows.size()} + ' 个特征'">14 个特征</span>
+            </div>
+            <table class="trace-table feature-table">
+                <thead>
+                <tr><th>分组</th><th>特征</th><th>取值</th><th>说明</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="f : ${featureRows}">
+                    <td><span class="fgroup" th:classappend="${f.group == '用户特征' ? 'user' : (f.group == '物品特征' ? 'item' : 'cross')}" th:text="${f.group}">用户特征</span></td>
+                    <td class="fname" th:text="${f.name}">行为总量</td>
+                    <td class="fvalue" th:text="${f.value}">18</td>
+                    <td class="fnote" th:text="${f.note}">说明</td>
+                </tr>
+                </tbody>
+            </table>
+            <p class="team-footnote" style="margin-top:12px">特征值来自当前行为表的实时聚合，不做离线缓存；浏览、点击、收藏、不感兴趣都会改变下一次快照。</p>
+        </div>
+
+        <div class="side-stack">
+            <div class="panel">
+                <div class="panel-title">
+                    <h2>样例商品</h2>
+                    <span>Top1 推荐</span>
+                </div>
+                <a class="sample-card" th:href="@{/product/{id}(id=${sample.id})}">
+                    <div th:replace="~{fragments/common :: art(${sample}, 'sm')}"></div>
+                    <div class="sample-meta">
+                        <div class="sc-name" th:text="${sample.name}">商品名称</div>
+                        <div class="sc-sub" th:text="${sample.category} + ' · ¥' + ${#numbers.formatDecimal(sample.price,0,0)}">分类 · ¥99</div>
+                        <div class="sc-sub" th:text="${'★ ' + sample.rating + ' · 已售 ' + sample.sales}">★ 4.8 · 已售 300</div>
+                    </div>
+                </a>
+                <div class="score-block">
+                    <div class="score-row">
+                        <span>共现 CF</span>
+                        <i><b th:style="'width:' + ${explain.cfPercent} + '%;background:#315C6B'"></b></i>
+                        <em th:text="${explain.cfPercent} + '%'">52%</em>
+                    </div>
+                    <div class="score-row">
+                        <span>内容标签</span>
+                        <i><b th:style="'width:' + ${explain.contentPercent} + '%;background:#8A5A3B'"></b></i>
+                        <em th:text="${explain.contentPercent} + '%'">64%</em>
+                    </div>
+                    <div class="score-row">
+                        <span>实时热度</span>
+                        <i><b th:style="'width:' + ${explain.hotPercent} + '%;background:#B8822F'"></b></i>
+                        <em th:text="${explain.hotPercent} + '%'">38%</em>
+                    </div>
+                </div>
+                <div class="match-note">
+                    融合匹配度 <b th:text="${explain.matchPercent} + '%'">82%</b>
+                    <span th:text="${explain.reason}">推荐理由</span>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">
+                    <h2>特征存储结构</h2>
+                    <span>ONLINE</span>
+                </div>
+                <div class="tags">
+                    <span>user_id</span>
+                    <span>category_affinity</span>
+                    <span>tag_affinity</span>
+                    <span>recent_behavior</span>
+                    <span>item_hot</span>
+                    <span>cross_match</span>
+                </div>
+                <p class="team-footnote" style="margin-top:10px">用户特征按 user_id 聚合，物品特征按 product_id 存储，请求时以二者做交叉拼接，输出给召回与排序。</p>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+<nav th:replace="~{fragments/common :: bottomNav('team')}"></nav>
+</body>
+</html>

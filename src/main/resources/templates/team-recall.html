@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('召回排序 · 团队分工')}"></head>
+<body>
+<header th:replace="~{fragments/common :: header('team')}"></header>
+
+<main class="wrap">
+    <section class="role-hero" style="--c:#315C6B">
+        <div class="rh-main">
+            <div class="rh-role">角色 B · 召回排序</div>
+            <h1>三路召回，融合排序</h1>
+            <p>先从全量商品中召回候选：相似用户共现、内容标签、实时热度；再按当前模型权重融合、去重、做类目多样性控制，输出最终 TopN。</p>
+            <div class="flow">
+                <span class="flow-step">全量商品</span><span class="flow-arrow">→</span>
+                <span class="flow-step">三路召回</span><span class="flow-arrow">→</span>
+                <span class="flow-step">归一化融合</span><span class="flow-arrow">→</span>
+                <span class="flow-step">去重 / 多样性</span><span class="flow-arrow">→</span>
+                <span class="flow-step">TopN</span>
+            </div>
+        </div>
+        <div class="rh-card">
+            <div class="rh-avatar">B</div>
+            <div class="rh-name">都宣浩</div>
+            <div class="rh-duty">协同过滤 / 矩阵分解 / 召回</div>
+            <div class="rh-meta">当前请求 <b th:text="${model.name}">v1.0 稳定版</b></div>
+            <div class="rh-meta">A/B 分组 <b th:text="${variant} + ' 组'">A 组</b></div>
+            <div class="rh-meta">融合权重 <b th:text="${model.weightLabel}">45 / 35 / 20</b></div>
+            <a class="btn small ghost" th:href="@{/team/recall}">重新召回</a>
+        </div>
+    </section>
+
+    <section class="metric-strip">
+        <div class="metric-box">
+            <div class="ml">候选总数</div>
+            <div class="mv" th:text="${rec.items.size()}">42</div>
+            <div class="ms">去重后进入排序</div>
+        </div>
+        <div class="metric-box">
+            <div class="ml">计算耗时</div>
+            <div class="mv" th:text="${rec.latencyMs} + 'ms'">6ms</div>
+            <div class="ms">进程内实时计算</div>
+        </div>
+        <div class="metric-box">
+            <div class="ml">通道构成</div>
+            <div class="mv" th:text="${rec.getChannelCount('CF')} + ' / ' + ${rec.getChannelCount('CONTENT')} + ' / ' + ${rec.getChannelCount('HOT')}">12 / 18 / 12</div>
+            <div class="ms">CF / 内容 / 热度</div>
+        </div>
+        <div class="metric-box">
+            <div class="ml">用户状态</div>
+            <div class="mv" th:text="${rec.coldStart ? '冷启动' : '个性化'}">个性化</div>
+            <div class="ms" th:text="${rec.generatedLabel} + ' 生成'">10:30 生成</div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-head">
+            <div>
+                <div class="eyebrow">RECALL CHANNELS</div>
+                <h2>每一路在贡献什么</h2>
+                <p>下面按主导通道分组展示候选，单件商品仍保留三路原始得分。</p>
+            </div>
+            <a th:href="@{/algorithm}">算法说明 →</a>
+        </div>
+        <div class="channel-grid">
+            <div class="channel-panel" style="--c:#315C6B">
+                <div class="channel-head">
+                    <div><b>共现召回</b><small>CF · 相似用户</small></div>
+                    <span th:text="${rec.getChannelCount('CF')} + ' 件'">12 件</span>
+                </div>
+                <a class="chan-item" th:each="r : ${cfItems}" th:href="@{/product/{id}(id=${r.product.id})}" data-track th:attr="data-id=${r.product.id}">
+                    <div class="ci-top"><span class="ci-name" th:text="${r.product.name}">商品</span><span class="ci-score" th:text="${#numbers.formatDecimal(r.score,0,2)}">0.82</span></div>
+                    <div class="ci-bar"><i th:style="'width:' + ${r.score * 100} + '%;background:#315C6B'"></i></div>
+                    <div class="ci-meta"><span th:text="${r.product.category}">分类</span><span th:text="${r.matchPercent} + '% 匹配'">82%</span></div>
+                </a>
+                <div class="channel-empty" th:if="${cfItems.size() == 0}">暂无共现候选</div>
+            </div>
+
+            <div class="channel-panel" style="--c:#8A5A3B">
+                <div class="channel-head">
+                    <div><b>内容召回</b><small>Content · 标签与类目</small></div>
+                    <span th:text="${rec.getChannelCount('CONTENT')} + ' 件'">18 件</span>
+                </div>
+                <a class="chan-item" th:each="r : ${contentItems}" th:href="@{/product/{id}(id=${r.product.id})}" data-track th:attr="data-id=${r.product.id}">
+                    <div class="ci-top"><span class="ci-name" th:text="${r.product.name}">商品</span><span class="ci-score" th:text="${#numbers.formatDecimal(r.score,0,2)}">0.82</span></div>
+                    <div class="ci-bar"><i th:style="'width:' + ${r.score * 100} + '%;background:#8A5A3B'"></i></div>
+                    <div class="ci-meta"><span th:text="${r.product.category}">分类</span><span th:text="${r.matchPercent} + '% 匹配'">82%</span></div>
+                </a>
+                <div class="channel-empty" th:if="${contentItems.size() == 0}">暂无内容候选</div>
+            </div>
+
+            <div class="channel-panel" style="--c:#B8822F">
+                <div class="channel-head">
+                    <div><b>热度召回</b><small>Hot · 近 24 小时</small></div>
+                    <span th:text="${rec.getChannelCount('HOT')} + ' 件'">12 件</span>
+                </div>
+                <a class="chan-item" th:each="r : ${hotItems}" th:href="@{/product/{id}(id=${r.product.id})}" data-track th:attr="data-id=${r.product.id}">
+                    <div class="ci-top"><span class="ci-name" th:text="${r.product.name}">商品</span><span class="ci-score" th:text="${#numbers.formatDecimal(r.score,0,2)}">0.82</span></div>
+                    <div class="ci-bar"><i th:style="'width:' + ${r.score * 100} + '%;background:#B8822F'"></i></div>
+                    <div class="ci-meta"><span th:text="${r.product.category}">分类</span><span th:text="${r.matchPercent} + '% 匹配'">82%</span></div>
+                </a>
+                <div class="channel-empty" th:if="${hotItems.size() == 0}">暂无热度候选</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-title">
+            <h2>融合排序 Top 10</h2>
+            <span th:text="${'权重 ' + model.weightLabel}">权重 45 / 35 / 20</span>
+        </div>
+        <table class="trace-table">
+            <thead>
+            <tr><th>#</th><th>商品</th><th>主导通道</th><th>CF</th><th>内容</th><th>热度</th><th>融合得分</th><th>推荐理由</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${finalTop}" th:with="idx=${finalTopStat.count}">
+                <td th:text="${idx}">1</td>
+                <td class="tname"><a th:href="@{/product/{id}(id=${r.product.id})}" th:text="${r.product.name}">商品</a></td>
+                <td><span class="tchan" th:text="${r.channelLabel}">相似用户</span></td>
+                <td class="tscore" th:text="${r.cfPercent} + '%'">52%</td>
+                <td class="tscore" th:text="${r.contentPercent} + '%'">64%</td>
+                <td class="tscore" th:text="${r.hotPercent} + '%'">38%</td>
+                <td class="tscore" th:text="${#numbers.formatDecimal(r.score,0,3)}">0.821</td>
+                <td class="treason" th:text="${r.reason}">推荐理由</td>
+            </tr>
+            </tbody>
+        </table>
+        <p class="team-footnote" style="margin-top:12px">排序后会做已交互商品过滤、同类目上限控制与分页轮换；因此 TopN 不等于单一得分最高的商品集合。</p>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+<nav th:replace="~{fragments/common :: bottomNav('team')}"></nav>
+</body>
+</html>

@@ -3,9 +3,12 @@ package com.realrec.mall.web;
 import com.realrec.mall.domain.Product;
 import com.realrec.mall.domain.User;
 import com.realrec.mall.service.BehaviorService;
+import com.realrec.mall.service.ExperimentMetricsService;
+import com.realrec.mall.service.ModelVersion;
 import com.realrec.mall.service.ProductService;
 import com.realrec.mall.service.RecommendationResult;
 import com.realrec.mall.service.RecommendationService;
+import com.realrec.mall.service.ServingConfigService;
 import com.realrec.mall.service.UserInsightService;
 import com.realrec.mall.service.UserService;
 import jakarta.servlet.http.HttpSession;
@@ -24,15 +27,20 @@ public class HomeController {
     private final RecommendationService recommendationService;
     private final BehaviorService behaviorService;
     private final UserInsightService insightService;
+    private final ServingConfigService servingConfigService;
+    private final ExperimentMetricsService experimentMetricsService;
 
     public HomeController(UserService userService, ProductService productService,
                           RecommendationService recommendationService, BehaviorService behaviorService,
-                          UserInsightService insightService) {
+                          UserInsightService insightService, ServingConfigService servingConfigService,
+                          ExperimentMetricsService experimentMetricsService) {
         this.userService = userService;
         this.productService = productService;
         this.recommendationService = recommendationService;
         this.behaviorService = behaviorService;
         this.insightService = insightService;
+        this.servingConfigService = servingConfigService;
+        this.experimentMetricsService = experimentMetricsService;
     }
 
     @GetMapping("/")
@@ -40,7 +48,12 @@ public class HomeController {
                        HttpSession session, Model model) {
         User me = userService.currentUser(session);
         Long uid = me == null ? 0L : me.getId();
-        RecommendationResult rec = recommendationService.recommend(uid, 8, refresh);
+        String variant = servingConfigService.variant(session, uid);
+        ModelVersion served = servingConfigService.modelForVariant(variant);
+        session.setAttribute(ServingConfigService.SESSION_MODEL, served.key());
+        experimentMetricsService.recordExposure(served.key());
+        RecommendationResult rec = recommendationService.recommend(uid, 8, refresh,
+                served.cf(), served.content(), served.hot());
         java.util.List<Product> hero = new java.util.ArrayList<>();
         java.util.Set<String> heroCategories = new java.util.HashSet<>();
         for (com.realrec.mall.service.Recommendation r : rec.getItems()) {
@@ -61,6 +74,8 @@ public class HomeController {
         model.addAttribute("userCount", userService.userCount());
         model.addAttribute("behaviorCount", behaviorService.countAll(uid));
         model.addAttribute("refresh", refresh);
+        model.addAttribute("servedModel", served);
+        model.addAttribute("abVariant", variant);
         model.addAttribute("active", "home");
         return "home";
     }

@@ -44,6 +44,22 @@ public class RecommendationService {
 
     @Transactional(readOnly = true)
     public RecommendationResult recommend(Long userId, int limit, int offset) {
+        return recommend(userId, limit, offset, WEIGHT_CF, WEIGHT_CONTENT, WEIGHT_HOT);
+    }
+
+    @Transactional(readOnly = true)
+    public RecommendationResult recommend(Long userId, int limit, int offset,
+                                          double weightCf, double weightContent, double weightHot) {
+        double weightSum = weightCf + weightContent + weightHot;
+        if (weightSum <= 0) {
+            weightCf = WEIGHT_CF;
+            weightContent = WEIGHT_CONTENT;
+            weightHot = WEIGHT_HOT;
+        } else {
+            weightCf /= weightSum;
+            weightContent /= weightSum;
+            weightHot /= weightSum;
+        }
         long started = System.nanoTime();
         List<Product> products = productRepository.findAll();
         List<Behavior> all = behaviorRepository.findAll();
@@ -106,7 +122,7 @@ public class RecommendationService {
             if (!coldStart && t < 0.05 && !allowedCategories.contains(p.getCategoryKey())) {
                 continue;
             }
-            double fused = WEIGHT_CF * c + WEIGHT_CONTENT * t + WEIGHT_HOT * h;
+            double fused = weightCf * c + weightContent * t + weightHot * h;
             if (fused <= 0.0001) {
                 continue;
             }

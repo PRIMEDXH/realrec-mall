@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('模型管理 · 团队分工')}"></head>
+<body>
+<header th:replace="~{fragments/common :: header('team')}"></header>
+
+<main class="wrap">
+    <section class="role-hero" style="--c:#7A5B6E">
+        <div class="rh-main">
+            <div class="rh-role">角色 E · 模型管理</div>
+            <h1>在线的，只有一个版本</h1>
+            <p>把不同融合权重视为模型版本：全部版本都做实时影子评估，只有在线版本服务真实流量；切换上线后，首页推荐立即使用新权重。</p>
+            <div class="flow">
+                <span class="flow-step">版本注册</span><span class="flow-arrow">→</span>
+                <span class="flow-step">影子评估</span><span class="flow-arrow">→</span>
+                <span class="flow-step">指标对比</span><span class="flow-arrow">→</span>
+                <span class="flow-step">上线切换</span><span class="flow-arrow">→</span>
+                <span class="flow-step">线上服务</span>
+            </div>
+        </div>
+        <div class="rh-card">
+            <div class="rh-avatar">E</div>
+            <div class="rh-name">黄艺轩</div>
+            <div class="rh-duty">模型注册 / 版本 / 评估</div>
+            <div class="rh-meta">在线模型 <b th:text="${activeModel.name}">v1.0 稳定版</b></div>
+            <div class="rh-meta">实验挑战 <b th:text="${challenger.name}">v2.0 内容增强</b></div>
+            <div class="rh-meta">评估方式 <b>实时回放</b></div>
+            <a class="btn small ghost" th:href="@{/team/models}">重新评估</a>
+        </div>
+    </section>
+
+    <div class="team-message" th:if="${teamMessage}" th:text="${teamMessage}">已上线</div>
+
+    <section class="model-grid">
+        <article class="model-card" th:each="c : ${cards}" th:classappend="${c.online} ? 'online'">
+            <div class="mc-head">
+                <span class="mc-key" th:text="${c.version.key}">v1</span>
+                <span class="mc-status" th:text="${c.getStatusLabel()}">在线</span>
+            </div>
+            <h3 th:text="${c.version.name}">v1.0 稳定版</h3>
+            <p th:text="${c.version.description}">模型说明</p>
+            <div class="weights">
+                <div class="weight-line"><span>共现</span><i><b th:style="'width:' + ${c.version.cfPercent} + '%'"></b></i><em th:text="${c.version.cfPercent + '%'}">45%</em></div>
+                <div class="weight-line"><span>内容</span><i><b th:style="'width:' + ${c.version.contentPercent} + '%'"></b></i><em th:text="${c.version.contentPercent + '%'}">35%</em></div>
+                <div class="weight-line"><span>热度</span><i><b th:style="'width:' + ${c.version.hotPercent} + '%'"></b></i><em th:text="${c.version.hotPercent + '%'}">20%</em></div>
+            </div>
+            <div class="mc-metrics">
+                <div><b th:text="${c.avgMatch + '%'}">82%</b><span>平均匹配</span></div>
+                <div><b th:text="${c.categories + '/8'}">6/8</b><span>类目覆盖</span></div>
+                <div><b th:text="${c.latencyMs + 'ms'}">5ms</b><span>计算耗时</span></div>
+                <div><b th:text="${c.avgScore}">52</b><span>平均分 ×100</span></div>
+            </div>
+            <div class="mc-mix" th:text="${c.channelMix}">CF 3 · 内容 4 · 热度 1</div>
+            <form th:if="${!c.online}" th:action="@{/team/models/activate}" method="post">
+                <input type="hidden" name="key" th:value="${c.version.key}">
+                <button class="btn small dark" type="submit">上线这个版本</button>
+            </form>
+            <span class="btn small ghost" th:if="${c.online}">当前在线</span>
+        </article>
+    </section>
+
+    <section class="two-col" style="align-items:start">
+        <div class="panel">
+            <div class="panel-title">
+                <h2>版本与流量</h2>
+                <span>ONLINE / SHADOW</span>
+            </div>
+            <div class="kv"><span>在线版本</span><b th:text="${activeModel.name}">v1.0 稳定版</b></div>
+            <div class="kv"><span>实验挑战版本</span><b th:text="${challenger.name}">v2.0 内容增强</b></div>
+            <div class="kv"><span>切换影响</span><b>A 组默认流量与首页推荐</b></div>
+            <div class="kv"><span>影子评估</span><b>全部版本实时回放计算</b></div>
+            <p class="team-footnote" style="margin-top:10px">这里的“模型”以融合权重版本表示；课程分工中的 MLflow 注册、AutoML 自动寻优为目标形态，本演示用三组权重版本模拟完整的上线与回放流程。</p>
+        </div>
+        <div class="panel">
+            <div class="panel-title">
+                <h2>如何演示</h2>
+                <span>建议顺序</span>
+            </div>
+            <p>① 记录当前首页的推荐与权重；② 在本页上线另一个版本；③ 回到首页，确认副标题中的模型名与推荐结果已经变化；④ 打开算法说明页，权重数字同步更新。</p>
+            <div class="tags">
+                <span>版本注册</span>
+                <span>影子回放</span>
+                <span>指标对比</span>
+                <span>秒级上线</span>
+            </div>
+            <a class="btn small dark" th:href="@{/}" style="margin-top:12px">回首页验证 →</a>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+<nav th:replace="~{fragments/common :: bottomNav('team')}"></nav>
+</body>
+</html>

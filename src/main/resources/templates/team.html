@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('团队分工')}"></head>
+<body>
+<header th:replace="~{fragments/common :: header('team')}"></header>
+
+<main class="wrap">
+    <section class="team-hero">
+        <div class="team-hero-main">
+            <div class="eyebrow">TEAM DIVISION · REAL-TIME RECOMMENDER</div>
+            <h1>五个角色，<br>一条实时推荐链路。</h1>
+            <p>从行为采集到模型上线，每位成员负责一段可独立演示的能力。点击任意角色卡，进入对应模块操作真实功能，而不是只看静态介绍。</p>
+            <div class="team-meta">
+                <span><b>5</b> 位成员</span>
+                <span><b>5</b> 个演示模块</span>
+                <span><b th:text="${behaviorCount}">18</b> 条行为样本</span>
+                <span>线上模型 <b th:text="${activeModel.name}">v1.0 稳定版</b></span>
+            </div>
+        </div>
+        <div class="panel team-live">
+            <div class="panel-title">
+                <h2>当前演示状态</h2>
+                <span class="live-pill">LIVE</span>
+            </div>
+            <div class="kv"><span>线上模型</span><b th:text="${activeModel.name}">v1.0 稳定版</b></div>
+            <div class="kv"><span>挑战模型</span><b th:text="${challenger.name}">v2.0 内容增强</b></div>
+            <div class="kv"><span>我的实验分组</span><b th:text="${variant} + ' 组'">A 组</b></div>
+            <div class="kv"><span>我的请求使用</span><b th:text="${servedModel.name}">v1.0 稳定版</b></div>
+            <div class="kv"><span>融合权重</span><b th:text="${servedModel.weightLabel} + '（CF / 内容 / 热度）'">45 / 35 / 20</b></div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-head">
+            <div>
+                <div class="eyebrow">PIPELINE</div>
+                <h2>分工链路</h2>
+                <p>五个模块首尾相连，数据在每个环节被加工一次。</p>
+            </div>
+            <a th:href="@{/algorithm}">查看算法说明 →</a>
+        </div>
+        <div class="pipeline">
+            <a class="pipe-step" th:href="@{/team/features}">
+                <span class="ps-code">A</span>
+                <b>特征工程</b>
+                <small>行为 → 特征向量</small>
+            </a>
+            <span class="pipe-arrow">→</span>
+            <a class="pipe-step" th:href="@{/team/recall}">
+                <span class="ps-code">B</span>
+                <b>召回排序</b>
+                <small>三路候选 → 融合</small>
+            </a>
+            <span class="pipe-arrow">→</span>
+            <a class="pipe-step" th:href="@{/team/experiment}">
+                <span class="ps-code">C</span>
+                <b>AB 实验</b>
+                <small>分桶 → 指标对比</small>
+            </a>
+            <span class="pipe-arrow">→</span>
+            <a class="pipe-step" th:href="@{/team/mobile}">
+                <span class="ps-code">D</span>
+                <b>移动推荐</b>
+                <small>场景 → 多目标</small>
+            </a>
+            <span class="pipe-arrow">→</span>
+            <a class="pipe-step" th:href="@{/team/models}">
+                <span class="ps-code">E</span>
+                <b>模型管理</b>
+                <small>版本 → 上线</small>
+            </a>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-head">
+            <div>
+                <div class="eyebrow">MEMBERS</div>
+                <h2>成员与可操作模块</h2>
+                <p>每张卡片对应一条真实请求路径，演示时按角色进入即可。</p>
+            </div>
+        </div>
+        <div class="team-grid">
+            <article class="team-card" th:each="m : ${teamMembers}" th:style="'--c:' + ${m.color}">
+                <div class="tm-top">
+                    <span class="tm-code" th:text="${m.code}">A</span>
+                    <div>
+                        <h3 th:text="${m.role}">特征工程</h3>
+                        <div class="tm-name" th:text="${m.name}">陈威州</div>
+                    </div>
+                </div>
+                <div class="tm-row"><span>核心职责</span><b th:text="${m.duty}">特征抽取 / 特征存储</b></div>
+                <div class="tm-row"><span>课程技术栈</span><b th:text="${m.tech}">Spring Boot + Redis + Flink</b></div>
+                <div class="tm-demo">
+                    <span class="eyebrow">DEMO</span>
+                    <b th:text="${m.demo}">实时特征 + AI 自动特征生成</b>
+                    <small th:text="${m.implement}">行为聚合 · 偏好特征 · 在线拼接</small>
+                </div>
+                <a class="btn small dark" th:href="${m.href}">进入演示 →</a>
+            </article>
+        </div>
+    </section>
+
+    <section class="panel team-note">
+        <div class="panel-title">
+            <h2>演示建议</h2>
+            <span>约 5 分钟</span>
+        </div>
+        <p>先由 A 打开实时特征快照，说明用户与商品特征如何拼接；B 展示三路召回候选与融合排序；C 切换 A/B 分组，回到首页观察权重变化；D 在手机框内切换通勤 / 午休 / 夜间场景；E 将任意模型版本上线，回到首页验证线上模型已切换。</p>
+        <p class="team-footnote">说明：课程分工表中的 Redis、Faiss、MLflow 等为规划技术栈；本演示以 Spring Boot + Thymeleaf 单栈实现对应能力，指标与分桶均为进程内实时计算。</p>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+<nav th:replace="~{fragments/common :: bottomNav('team')}"></nav>
+</body>
+</html>

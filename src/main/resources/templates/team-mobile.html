@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('移动推荐 · 团队分工')}"></head>
+<body>
+<header th:replace="~{fragments/common :: header('team')}"></header>
+
+<main class="wrap">
+    <section class="role-hero" style="--c:#3F6B4F">
+        <div class="rh-main">
+            <div class="rh-role">角色 D · 移动推荐（H5）</div>
+            <h1>同一个用户，不同场景</h1>
+            <p>移动端停留时间更短、场景切换更频繁。这里用手机框模拟 H5 首页，切换通勤 / 午休 / 夜间场景时，推荐权重会实时变化，并展示点击与停留的模拟预估。</p>
+            <div class="flow">
+                <span class="flow-step">场景识别</span><span class="flow-arrow">→</span>
+                <span class="flow-step">权重切换</span><span class="flow-arrow">→</span>
+                <span class="flow-step">三路召回</span><span class="flow-arrow">→</span>
+                <span class="flow-step">多目标预估</span><span class="flow-arrow">→</span>
+                <span class="flow-step">个性化列表</span>
+            </div>
+        </div>
+        <div class="rh-card">
+            <div class="rh-avatar">D</div>
+            <div class="rh-name">潘佳明</div>
+            <div class="rh-duty">推荐列表 / 个性化首页</div>
+            <div class="rh-meta">当前场景 <b th:text="${scene.name}">通勤路上</b></div>
+            <div class="rh-meta">场景策略 <b th:text="${scene.tag}">快速决策</b></div>
+            <div class="rh-meta">权重 <b th:text="${'CF ' + #numbers.formatDecimal(scene.cf * 100,0,0) + '%'}">CF 30%</b></div>
+            <a class="btn small ghost" th:href="@{/team/mobile}">重新生成</a>
+        </div>
+    </section>
+
+    <section class="mobile-demo">
+        <div class="phone-shell">
+            <div class="phone">
+                <div class="phone-status"><span>9:41</span><span>RealRec</span><span>100%</span></div>
+                <div class="phone-appbar">
+                    <b>RealRec 集市</b>
+                    <span class="live-pill">LIVE</span>
+                </div>
+                <div class="phone-hello">
+                    <div>你好，<b th:text="${userLabel}">演示用户</b></div>
+                    <small th:text="${scene.name + ' · ' + scene.tag}">通勤路上 · 快速决策</small>
+                </div>
+                <nav class="scene-tabs" aria-label="场景">
+                    <a th:href="@{/team/mobile(scene='commute')}" th:classappend="${scene.key == 'commute'} ? 'on'">通勤</a>
+                    <a th:href="@{/team/mobile(scene='lunch')}" th:classappend="${scene.key == 'lunch'} ? 'on'">午休</a>
+                    <a th:href="@{/team/mobile(scene='night')}" th:classappend="${scene.key == 'night'} ? 'on'">夜间</a>
+                </nav>
+                <div class="phone-feed">
+                    <a class="mrec" th:each="item : ${items}" th:href="@{/product/{id}(id=${item.rec.product.id})}" data-track th:attr="data-id=${item.rec.product.id}">
+                        <div th:replace="~{fragments/common :: art(${item.rec.product}, 'sm')}"></div>
+                        <div class="mrec-body">
+                            <div class="mrec-name" th:text="${item.rec.product.name}">商品</div>
+                            <div class="mrec-reason" th:text="${item.rec.reason}">推荐理由</div>
+                            <div class="mrec-bars">
+                                <span class="mb click"><i th:style="'width:' + ${item.clickEstimate} + '%'"></i><em th:text="${'点击 ' + item.clickEstimate + '%'}">点击 82%</em></span>
+                                <span class="mb dwell"><i th:style="'width:' + ${item.dwellEstimate} + '%'"></i><em th:text="${'停留 ' + item.dwellEstimate + '%'}">停留 74%</em></span>
+                            </div>
+                            <div class="mrec-foot">
+                                <span class="mrec-price" th:text="${'¥' + #numbers.formatDecimal(item.rec.product.price,0,0)}">¥99</span>
+                                <span class="mrec-match" th:text="${'匹配 ' + item.rec.matchPercent + '%'}">匹配 82%</span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <div class="phone-tabbar">
+                    <span class="on">首页</span><span>分类</span><span>收藏</span><span>我的</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="mobile-side">
+            <div class="panel">
+                <div class="panel-title">
+                    <h2>场景策略</h2>
+                    <span th:text="${scene.name}">通勤路上</span>
+                </div>
+                <p th:text="${scene.description}">场景说明</p>
+                <div class="weights" style="margin-top:12px">
+                    <div class="weight-line"><span>共现</span><i><b th:style="'width:' + ${scene.cf * 100} + '%'"></b></i><em th:text="${#numbers.formatDecimal(scene.cf * 100,0,0) + '%'}">30%</em></div>
+                    <div class="weight-line"><span>内容</span><i><b th:style="'width:' + ${scene.content * 100} + '%'"></b></i><em th:text="${#numbers.formatDecimal(scene.content * 100,0,0) + '%'}">40%</em></div>
+                    <div class="weight-line"><span>热度</span><i><b th:style="'width:' + ${scene.hot * 100} + '%'"></b></i><em th:text="${#numbers.formatDecimal(scene.hot * 100,0,0) + '%'}">30%</em></div>
+                </div>
+                <p class="team-footnote" style="margin-top:10px">场景权重只作用于本页 H5 请求，不改变首页与线上模型。</p>
+            </div>
+            <div class="panel">
+                <div class="panel-title">
+                    <h2>多目标预估</h2>
+                    <span>模拟</span>
+                </div>
+                <p>点击预估来自融合匹配度，停留预估叠加评分与内容相关度，用于说明移动端同时优化“点得动”和“看得久”。</p>
+                <div class="tags">
+                    <span>点击率目标</span>
+                    <span>停留时长目标</span>
+                    <span>场景感知</span>
+                    <span>列表多样性</span>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+<nav th:replace="~{fragments/common :: bottomNav('team')}"></nav>
+</body>
+</html>

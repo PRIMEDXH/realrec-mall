@@ -4,9 +4,11 @@ import com.realrec.mall.domain.BehaviorType;
 import com.realrec.mall.domain.Product;
 import com.realrec.mall.domain.User;
 import com.realrec.mall.service.BehaviorService;
+import com.realrec.mall.service.ModelVersion;
 import com.realrec.mall.service.ProductService;
 import com.realrec.mall.service.Recommendation;
 import com.realrec.mall.service.RecommendationService;
+import com.realrec.mall.service.ServingConfigService;
 import com.realrec.mall.service.UserInsightService;
 import com.realrec.mall.service.UserService;
 import jakarta.servlet.http.HttpSession;
@@ -31,15 +33,17 @@ public class ProductController {
     private final BehaviorService behaviorService;
     private final UserService userService;
     private final UserInsightService insightService;
+    private final ServingConfigService servingConfigService;
 
     public ProductController(ProductService productService, RecommendationService recommendationService,
                              BehaviorService behaviorService, UserService userService,
-                             UserInsightService insightService) {
+                             UserInsightService insightService, ServingConfigService servingConfigService) {
         this.productService = productService;
         this.recommendationService = recommendationService;
         this.behaviorService = behaviorService;
         this.userService = userService;
         this.insightService = insightService;
+        this.servingConfigService = servingConfigService;
     }
 
     @GetMapping("/products")
@@ -153,10 +157,12 @@ public class ProductController {
         model.addAttribute("rec", recommendationService.recommend(uid, 8));
         model.addAttribute("topTags", recommendationService.topTags(uid, 6));
         model.addAttribute("hot", recommendationService.hotList(6));
+        ModelVersion version = servingConfigService.active();
+        model.addAttribute("model", version);
         model.addAttribute("weights", Map.of(
-                "cf", RecommendationService.WEIGHT_CF,
-                "content", RecommendationService.WEIGHT_CONTENT,
-                "hot", RecommendationService.WEIGHT_HOT
+                "cf", version.cf(),
+                "content", version.content(),
+                "hot", version.hot()
         ));
         model.addAttribute("active", "algorithm");
         return "algorithm";

@@ -28,6 +28,7 @@
             <a th:href="@{/}" th:classappend="${active == 'home'} ? 'on'">首页</a>
             <a th:href="@{/products}" th:classappend="${active == 'products'} ? 'on'">全部商品</a>
             <a th:href="@{/algorithm}" th:classappend="${active == 'algorithm'} ? 'on'">推荐说明</a>
+            <a th:href="@{/team}" th:classappend="${active == 'team'} ? 'on'">团队分工</a>
         </nav>
         <div class="head-user">
             <a class="icon-link" th:href="@{/favorites}" aria-label="我的收藏">
@@ -64,6 +65,7 @@
             <a th:href="@{/products}">全部商品</a>
             <a th:href="@{/favorites}">收藏</a>
             <a th:href="@{/algorithm}">推荐说明</a>
+            <a th:href="@{/team}">团队分工</a>
         </div>
     </div>
 </footer>
@@ -96,6 +98,15 @@
             <path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"></path>
         </svg>
         <span>我的</span>
+    </a>
+    <a th:href="@{/team}" th:classappend="${active == 'team'} ? 'on'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="9" cy="8" r="2.6"></circle>
+            <circle cx="16.5" cy="9.5" r="2.2"></circle>
+            <path d="M3.5 19c0-3 2.4-5 5.5-5s5.5 2 5.5 5"></path>
+            <path d="M14 14.5c2.8 0 5 1.6 5 4.5"></path>
+        </svg>
+        <span>团队</span>
     </a>
 </nav>
 

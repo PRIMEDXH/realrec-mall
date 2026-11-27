@@ -17,6 +17,10 @@
                 <span class="flow-step">去重限额</span><span class="flow-arrow">→</span>
                 <span class="flow-step">TopN</span>
             </div>
+            <div class="tags" style="margin-top:10px">
+                <span th:text="${'当前模型：' + model.name}">当前模型：v1.0 稳定版</span>
+                <span th:text="${'融合权重：' + model.weightLabel}">融合权重：45 / 35 / 20</span>
+            </div>
         </div>
         <div class="algo-metrics">
             <div class="metric-box">

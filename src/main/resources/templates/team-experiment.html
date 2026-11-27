@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('AB 实验 · 团队分工')}"></head>
+<body>
+<header th:replace="~{fragments/common :: header('team')}"></header>
+
+<main class="wrap">
+    <section class="role-hero" style="--c:#B8822F">
+        <div class="rh-main">
+            <div class="rh-role">角色 C · AB 实验</div>
+            <h1>把“更好”交给流量验证</h1>
+            <p>同一批用户按稳定哈希分成 A / B 两组，A 组走当前线上模型，B 组走挑战模型。首页每次渲染记一次曝光，推荐卡点击记一次点击，实时计算 CTR 对比。</p>
+            <div class="flow">
+                <span class="flow-step">用户请求</span><span class="flow-arrow">→</span>
+                <span class="flow-step">稳定分桶</span><span class="flow-arrow">→</span>
+                <span class="flow-step">模型选择</span><span class="flow-arrow">→</span>
+                <span class="flow-step">曝光 / 点击</span><span class="flow-arrow">→</span>
+                <span class="flow-step">指标对比</span>
+            </div>
+        </div>
+        <div class="rh-card">
+            <div class="rh-avatar">C</div>
+            <div class="rh-name">陈子晗</div>
+            <div class="rh-duty">实验配置 / 流量分配</div>
+            <div class="rh-meta">我的分组 <b th:text="${variant} + ' 组'">A 组</b></div>
+            <div class="rh-meta">我正在使用 <b th:text="${bucketModel.name}">v1.0 稳定版</b></div>
+            <div class="rh-meta">分流方式 <b>稳定哈希 50 / 50</b></div>
+            <a class="btn small ghost" th:href="@{/}">去首页看效果</a>
+        </div>
+    </section>
+
+    <div class="team-message" th:if="${teamMessage}" th:text="${teamMessage}">已切换分组</div>
+
+    <section class="ab-grid">
+        <article class="ab-card" th:classappend="${variant == 'A'} ? 'mine'">
+            <div class="ab-head">
+                <span class="ab-tag">A · 控制组</span>
+                <span class="ab-mine" th:if="${variant == 'A'}">我的流量</span>
+            </div>
+            <h3 th:text="${modelA.name}">v1.0 稳定版</h3>
+            <p th:text="${modelA.description}">模型说明</p>
+            <div class="weights">
+                <div class="weight-line"><span>共现</span><i><b th:style="'width:' + ${modelA.cfPercent} + '%'"></b></i><em th:text="${modelA.cfPercent} + '%'">45%</em></div>
+                <div class="weight-line"><span>内容</span><i><b th:style="'width:' + ${modelA.contentPercent} + '%'"></b></i><em th:text="${modelA.contentPercent} + '%'">35%</em></div>
+                <div class="weight-line"><span>热度</span><i><b th:style="'width:' + ${modelA.hotPercent} + '%'"></b></i><em th:text="${modelA.hotPercent} + '%'">20%</em></div>
+            </div>
+            <div class="ab-metrics">
+                <div><b th:text="${statA.exposures()}">12</b><span>曝光</span></div>
+                <div><b th:text="${statA.clicks()}">3</b><span>点击</span></div>
+                <div><b th:text="${statA.ctr()} + '%'">25%</b><span>CTR</span></div>
+            </div>
+        </article>
+
+        <article class="ab-card" th:classappend="${variant == 'B'} ? 'mine'">
+            <div class="ab-head">
+                <span class="ab-tag">B · 实验组</span>
+                <span class="ab-mine" th:if="${variant == 'B'}">我的流量</span>
+            </div>
+            <h3 th:text="${modelB.name}">v2.0 内容增强</h3>
+            <p th:text="${modelB.description}">模型说明</p>
+            <div class="weights">
+                <div class="weight-line"><span>共现</span><i><b th:style="'width:' + ${modelB.cfPercent} + '%'"></b></i><em th:text="${modelB.cfPercent} + '%'">25%</em></div>
+                <div class="weight-line"><span>内容</span><i><b th:style="'width:' + ${modelB.contentPercent} + '%'"></b></i><em th:text="${modelB.contentPercent} + '%'">55%</em></div>
+                <div class="weight-line"><span>热度</span><i><b th:style="'width:' + ${modelB.hotPercent} + '%'"></b></i><em th:text="${modelB.hotPercent} + '%'">20%</em></div>
+            </div>
+            <div class="ab-metrics">
+                <div><b th:text="${statB.exposures()}">12</b><span>曝光</span></div>
+                <div><b th:text="${statB.clicks()}">3</b><span>点击</span></div>
+                <div><b th:text="${statB.ctr()} + '%'">25%</b><span>CTR</span></div>
+            </div>
+        </article>
+    </section>
+
+    <section class="two-col" style="align-items:start">
+        <div class="panel">
+            <div class="panel-title">
+                <h2>实验结论</h2>
+                <span>实时样本</span>
+            </div>
+            <p class="conclusion" th:text="${conclusion}">样本不足，继续观察。</p>
+            <div class="tags">
+                <span>曝光 = 首页推荐渲染</span>
+                <span>点击 = 推荐卡点击</span>
+                <span>CTR = 点击 / 曝光</span>
+                <span>进程内计数，重启重置</span>
+            </div>
+            <form th:action="@{/team/experiment/toggle}" method="post" style="margin-top:14px">
+                <button class="btn primary" type="submit">切换我的实验分组</button>
+            </form>
+            <p class="team-footnote" style="margin-top:10px">切换分组仅用于课堂演示，真实实验应保持用户分桶稳定，并按统计显著性决定是否放量。</p>
+        </div>
+        <div class="panel">
+            <div class="panel-title">
+                <h2>实验设计</h2>
+                <span>DESIGN</span>
+            </div>
+            <div class="kv"><span>实验对象</span><b>首页“为你推荐”融合权重</b></div>
+            <div class="kv"><span>分流比例</span><b>50% / 50%</b></div>
+            <div class="kv"><span>核心指标</span><b>推荐卡点击率 CTR</b></div>
+            <div class="kv"><span>保护指标</span><b>类目覆盖 · 计算耗时</b></div>
+            <div class="kv"><span>决策规则</span><b>样本 ≥ 10 且 CTR 领先</b></div>
+            <p class="team-footnote" style="margin-top:10px">当前结论只基于本机进程内的演示样本；真实系统还需置信区间与显著性检验。</p>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+<nav th:replace="~{fragments/common :: bottomNav('team')}"></nav>
+</body>
+</html>

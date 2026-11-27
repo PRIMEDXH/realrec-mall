@@ -4,9 +4,11 @@ import com.realrec.mall.domain.BehaviorType;
 import com.realrec.mall.domain.Product;
 import com.realrec.mall.domain.User;
 import com.realrec.mall.service.BehaviorService;
+import com.realrec.mall.service.ExperimentMetricsService;
 import com.realrec.mall.service.ProductService;
 import com.realrec.mall.service.RecommendationResult;
 import com.realrec.mall.service.RecommendationService;
+import com.realrec.mall.service.ServingConfigService;
 import com.realrec.mall.service.UserService;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.http.ResponseEntity;
@@ -29,13 +31,16 @@ public class ApiController {
     private final ProductService productService;
     private final BehaviorService behaviorService;
     private final RecommendationService recommendationService;
+    private final ExperimentMetricsService experimentMetricsService;
 
     public ApiController(UserService userService, ProductService productService,
-                         BehaviorService behaviorService, RecommendationService recommendationService) {
+                         BehaviorService behaviorService, RecommendationService recommendationService,
+                         ExperimentMetricsService experimentMetricsService) {
         this.userService = userService;
         this.productService = productService;
         this.behaviorService = behaviorService;
         this.recommendationService = recommendationService;
+        this.experimentMetricsService = experimentMetricsService;
     }
 
     public record BehaviorRequest(Long productId, String type, String source) {
@@ -66,6 +71,12 @@ public class ApiController {
         } else {
             behaviorService.record(me.getId(), product.getId(), type, body.source());
             favorite = behaviorService.isFavorite(me.getId(), product.getId());
+        }
+        if (type == BehaviorType.CLICK) {
+            Object served = session.getAttribute(ServingConfigService.SESSION_MODEL);
+            if (served instanceof String modelKey) {
+                experimentMetricsService.recordClick(modelKey);
+            }
         }
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("ok", true);

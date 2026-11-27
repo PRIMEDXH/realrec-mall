@@ -59,7 +59,7 @@
             <div>
                 <div class="eyebrow">FOR YOU</div>
                 <h2 th:text="${guest ? '为你推荐 · 演示用户' : '为你推荐'}">为你推荐</h2>
-                <p th:text="|基于 ${behaviorCount} 次行为 · ${rec.latencyMs} ms 生成 · ${rec.generatedLabel} 更新|">实时生成</p>
+                <p th:text="|基于 ${behaviorCount} 次行为 · ${rec.latencyMs} ms 生成 · ${servedModel.name} · ${abVariant} 组|">实时生成</p>
             </div>
             <a class="btn small" th:href="@{/(refresh=${refresh + 1})}">换一批</a>
         </div>
@@ -127,10 +127,30 @@
             <span>共现、内容、热度三路候选按权重融合，实时行为写回后立即影响下一次推荐。</span>
         </div>
         <div class="chan-chips">
-            <span class="chan-chip">共现<b>45%</b></span>
-            <span class="chan-chip">内容<b>35%</b></span>
-            <span class="chan-chip">热度<b>20%</b></span>
+            <span class="chan-chip">共现<b th:text="${servedModel.getCfPercent()} + '%'">45%</b></span>
+            <span class="chan-chip">内容<b th:text="${servedModel.getContentPercent()} + '%'">35%</b></span>
+            <span class="chan-chip">热度<b th:text="${servedModel.getHotPercent()} + '%'">20%</b></span>
             <a class="btn small" th:href="@{/algorithm}">推荐说明</a>
+        </div>
+    </section>
+
+    <section class="section team-callout">
+        <div class="section-head">
+            <div>
+                <div class="eyebrow">TEAM DEMO</div>
+                <h2>五个角色，一条实时推荐链路</h2>
+                <p>每位成员从自己的模块入口，操作对应的真实功能。</p>
+            </div>
+            <a th:href="@{/team}">进入团队分工 →</a>
+        </div>
+        <div class="team-chips">
+            <a class="team-chip" th:each="m : ${teamMembers}" th:href="${m.href}" th:style="'--c:' + ${m.color}">
+                <span class="tc-code" th:text="${m.code}">A</span>
+                <span class="tc-text">
+                    <b th:text="${m.role}">特征工程</b>
+                    <small th:text="${m.name}">陈威州</small>
+                </span>
+            </a>
         </div>
     </section>
 </main>
