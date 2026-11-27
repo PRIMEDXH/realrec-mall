@@ -6,4 +6,4 @@ services:
     healthCheckPath: /health
     envVars:
       - key: JAVA_TOOL_OPTIONS
-        value: -Xmx320m
+        value: -Xmx256m -XX:MaxMetaspaceSize=128m -XX:ReservedCodeCacheSize=48m -Xss512k

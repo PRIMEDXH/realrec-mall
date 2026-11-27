@@ -7,8 +7,9 @@ RUN mvn -q -DskipTests package
 
 FROM eclipse-temurin:21-jre
 WORKDIR /app
+RUN mkdir -p /app/data
 COPY --from=build /app/target/realrec-mall-1.0.0.jar app.jar
 ENV PORT=8080
-ENV JAVA_TOOL_OPTIONS="-Xmx320m"
+ENV JAVA_TOOL_OPTIONS="-Xmx256m -XX:MaxMetaspaceSize=128m -XX:ReservedCodeCacheSize=48m -Xss512k"
 EXPOSE 8080
 ENTRYPOINT ["sh", "-c", "java -jar app.jar --server.port=${PORT}"]
