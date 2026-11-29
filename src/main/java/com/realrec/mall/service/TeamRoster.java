@@ -38,7 +38,7 @@ public class TeamRoster {
                     "场景感知 + AI 多目标优化",
                     "H5 场景流 · 点击/停留预估",
                     "/team/mobile", "#3F6B4F"),
-            new Member("E", "黄艺轩", "模型管理", "模型注册 / 版本 / 评估",
+            new Member("E", "曹亦轩", "模型管理", "模型注册 / 版本 / 评估",
                     "Python + MLflow + 管理",
                     "Shadow 部署 + AI AutoML",
                     "版本注册 · 影子评估 · 上线切换",
