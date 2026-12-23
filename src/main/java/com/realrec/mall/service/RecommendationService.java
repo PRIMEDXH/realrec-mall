@@ -27,6 +27,10 @@ public class RecommendationService {
     public static final double WEIGHT_CF = 0.45;
     public static final double WEIGHT_CONTENT = 0.35;
     public static final double WEIGHT_HOT = 0.20;
+    /** 行为窗口：只统计近 7 天数据，避免历史全量参与计算。 */
+    private static final int WINDOW_DAYS = 7;
+    /** 热度窗口：指数衰减 2 天后权重仅剩 0.37，只加载近 2 天行为即可。 */
+    private static final int HOT_WINDOW_DAYS = 2;
 
     private final ProductRepository productRepository;
     private final BehaviorRepository behaviorRepository;
@@ -61,13 +65,15 @@ public class RecommendationService {
             weightHot /= weightSum;
         }
         long started = System.nanoTime();
+        LocalDateTime since = LocalDateTime.now().minusDays(WINDOW_DAYS);
+        LocalDateTime hotSince = LocalDateTime.now().minusDays(HOT_WINDOW_DAYS);
         List<Product> products = productRepository.findAll();
-        List<Behavior> all = behaviorRepository.findAll();
+        List<Behavior> mineAll = behaviorRepository.findByUserIdOrderByCreatedAtDesc(userId);
+        List<Behavior> hotWindow = behaviorRepository.findByCreatedAtAfterOrderByCreatedAtDesc(hotSince);
         Map<Long, Product> productMap = products.stream()
                 .collect(Collectors.toMap(Product::getId, p -> p));
 
-        List<Behavior> mine = all.stream()
-                .filter(b -> b.getUserId().equals(userId))
+        List<Behavior> mine = mineAll.stream()
                 .filter(b -> b.getType() != BehaviorType.DISLIKE)
                 .sorted(Comparator.comparing(Behavior::getCreatedAt).reversed())
                 .toList();
@@ -81,19 +87,17 @@ public class RecommendationService {
         Map<Long, String> contentTopTag = new HashMap<>();
 
         if (!coldStart) {
-            buildCf(mine, all, cf, cfSource, cfSourceScore);
+            buildCf(mine, userId, since, cf, cfSource, cfSourceScore);
             buildContent(mine, products, content, contentTopTag);
         }
-        buildHot(all, hot);
+        buildHot(hotWindow, hot);
 
         normalize(cf);
         normalize(content);
         normalize(hot);
 
         Set<Long> seen = new HashSet<>();
-        all.stream()
-                .filter(b -> b.getUserId().equals(userId))
-                .forEach(b -> seen.add(b.getProductId()));
+        mineAll.forEach(b -> seen.add(b.getProductId()));
 
         Set<String> allowedCategories = new HashSet<>();
         if (!coldStart) {
@@ -155,19 +159,27 @@ public class RecommendationService {
         return new RecommendationResult(picked, latencyMs, coldStart, channelCounts, LocalDateTime.now());
     }
 
-    private void buildCf(List<Behavior> mine, List<Behavior> all,
+    private void buildCf(List<Behavior> mine, Long meId, LocalDateTime since,
                          Map<Long, Double> cf, Map<Long, Long> cfSource,
                          Map<Long, Double> cfSourceScore) {
         if (mine.isEmpty()) return;
-        Long meId = mine.get(0).getUserId();
         Map<Long, Double> myWeights = new HashMap<>();
         for (Behavior b : mine) {
             myWeights.merge(b.getProductId(), b.getType().getWeight() * recency(b, 5), Double::sum);
         }
         Set<Long> myProducts = myWeights.keySet();
-        Map<Long, List<Behavior>> byUser = all.stream()
+
+        // 优化点：先在数据库里按共同商品裁剪相似用户，避免把全站行为装入 JVM。
+        List<Long> similarUserIds = behaviorRepository.findSimilarUserIds(meId, myProducts, since, 2);
+        if (similarUserIds.isEmpty()) {
+            similarUserIds = behaviorRepository.findSimilarUserIds(meId, myProducts, since, 1);
+        }
+        if (similarUserIds.isEmpty()) {
+            return;
+        }
+        List<Behavior> theirs = behaviorRepository.findByUserIdInAndCreatedAtAfter(similarUserIds, since);
+        Map<Long, List<Behavior>> byUser = theirs.stream()
                 .filter(b -> b.getType() != BehaviorType.DISLIKE)
-                .filter(b -> !b.getUserId().equals(meId))
                 .collect(Collectors.groupingBy(Behavior::getUserId));
 
         accumulateCf(byUser, myWeights, myProducts, cf, cfSource, cfSourceScore, 2);
@@ -348,12 +360,13 @@ public class RecommendationService {
 
     @Transactional(readOnly = true)
     public Recommendation explain(Long userId, Product product) {
+        LocalDateTime since = LocalDateTime.now().minusDays(WINDOW_DAYS);
+        LocalDateTime hotSince = LocalDateTime.now().minusDays(HOT_WINDOW_DAYS);
         List<Product> products = productRepository.findAll();
-        List<Behavior> all = behaviorRepository.findAll();
+        List<Behavior> hotWindow = behaviorRepository.findByCreatedAtAfterOrderByCreatedAtDesc(hotSince);
         Map<Long, Product> productMap = products.stream()
                 .collect(Collectors.toMap(Product::getId, p -> p));
-        List<Behavior> mine = all.stream()
-                .filter(b -> b.getUserId().equals(userId))
+        List<Behavior> mine = behaviorRepository.findByUserIdOrderByCreatedAtDesc(userId).stream()
                 .filter(b -> b.getType() != BehaviorType.DISLIKE)
                 .toList();
 
@@ -364,10 +377,10 @@ public class RecommendationService {
         Map<Long, Double> cfSourceScore = new HashMap<>();
         Map<Long, String> contentTopTag = new HashMap<>();
         if (!mine.isEmpty()) {
-            buildCf(mine, all, cf, cfSource, cfSourceScore);
+            buildCf(mine, userId, since, cf, cfSource, cfSourceScore);
             buildContent(mine, products, content, contentTopTag);
         }
-        buildHot(all, hot);
+        buildHot(hotWindow, hot);
         normalize(cf);
         normalize(content);
         normalize(hot);
@@ -394,10 +407,11 @@ public class RecommendationService {
 
     @Transactional(readOnly = true)
     public List<Recommendation> similar(Product product, int limit) {
+        LocalDateTime hotSince = LocalDateTime.now().minusDays(HOT_WINDOW_DAYS);
         List<Product> products = productRepository.findAll();
-        List<Behavior> all = behaviorRepository.findAll();
+        List<Behavior> hotWindow = behaviorRepository.findByCreatedAtAfterOrderByCreatedAtDesc(hotSince);
         Map<Long, Double> hot = new HashMap<>();
-        buildHot(all, hot);
+        buildHot(hotWindow, hot);
         normalize(hot);
 
         Set<String> baseTags = new HashSet<>(tagsOf(product));
@@ -487,10 +501,11 @@ public class RecommendationService {
 
     @Transactional(readOnly = true)
     public List<Recommendation> hotList(int limit) {
+        LocalDateTime hotSince = LocalDateTime.now().minusDays(HOT_WINDOW_DAYS);
         List<Product> products = productRepository.findAll();
-        List<Behavior> all = behaviorRepository.findAll();
+        List<Behavior> hotWindow = behaviorRepository.findByCreatedAtAfterOrderByCreatedAtDesc(hotSince);
         Map<Long, Double> hot = new HashMap<>();
-        buildHot(all, hot);
+        buildHot(hotWindow, hot);
         normalize(hot);
         return products.stream()
                 .map(p -> new Recommendation(p, hot.getOrDefault(p.getId(), 0.0), "HOT",
