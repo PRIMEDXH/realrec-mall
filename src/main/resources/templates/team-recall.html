@@ -113,7 +113,7 @@
             <tr><th>#</th><th>商品</th><th>主导通道</th><th>CF</th><th>内容</th><th>热度</th><th>融合得分</th><th>推荐理由</th></tr>
             </thead>
             <tbody>
-            <tr th:each="r : ${finalTop}" th:with="idx=${finalTopStat.count}">
+            <tr th:each="r : ${finalTop}" th:with="idx=${rStat.count}">
                 <td th:text="${idx}">1</td>
                 <td class="tname"><a th:href="@{/product/{id}(id=${r.product.id})}" th:text="${r.product.name}">商品</a></td>
                 <td><span class="tchan" th:text="${r.channelLabel}">相似用户</span></td>
