@@ -20,6 +20,11 @@
     <properties>
         <java.version>21</java.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <!-- 质量门禁阈值：全项目行/分支覆盖率，以及 util 包更严格的阈值 -->
+        <jacoco.line.minimum>0.80</jacoco.line.minimum>
+        <jacoco.branch.minimum>0.65</jacoco.branch.minimum>
+        <jacoco.util.line.minimum>0.80</jacoco.util.line.minimum>
+        <jacoco.util.branch.minimum>0.70</jacoco.util.branch.minimum>
     </properties>
 
     <dependencies>
@@ -77,7 +82,8 @@
                             <goal>prepare-agent</goal>
                         </goals>
                         <configuration>
-                            <destFile>${project.build.directory}/jacoco.exec</destFile>
+                            <!-- Windows 中文路径下 JaCoCo agent 无法写出工程目录内的 exec，统一写到系统临时目录（ASCII） -->
+                            <destFile>${java.io.tmpdir}/realrec-mall-jacoco.exec</destFile>
                         </configuration>
                     </execution>
                     <execution>
@@ -87,7 +93,7 @@
                             <goal>report</goal>
                         </goals>
                         <configuration>
-                            <dataFile>${project.build.directory}/jacoco.exec</dataFile>
+                            <dataFile>${java.io.tmpdir}/realrec-mall-jacoco.exec</dataFile>
                         </configuration>
                     </execution>
                     <execution>
@@ -96,7 +102,33 @@
                             <goal>check</goal>
                         </goals>
                         <configuration>
-                            <dataFile>${project.build.directory}/jacoco.exec</dataFile>
+                            <dataFile>${java.io.tmpdir}/realrec-mall-jacoco.exec</dataFile>
+                            <rules>
+                                <rule>
+                                    <element>BUNDLE</element>
+                                    <limits>
+                                        <limit>
+                                            <counter>LINE</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>${jacoco.line.minimum}</minimum>
+                                        </limit>
+                                        <limit>
+                                            <counter>BRANCH</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>${jacoco.branch.minimum}</minimum>
+                                        </limit>
+                                    </limits>
+                                </rule>
+                            </rules>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>check-util</id>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                        <configuration>
+                            <dataFile>${java.io.tmpdir}/realrec-mall-jacoco.exec</dataFile>
                             <includes>
                                 <include>com/realrec/mall/util/*</include>
                             </includes>
@@ -107,12 +139,12 @@
                                         <limit>
                                             <counter>LINE</counter>
                                             <value>COVEREDRATIO</value>
-                                            <minimum>0.80</minimum>
+                                            <minimum>${jacoco.util.line.minimum}</minimum>
                                         </limit>
                                         <limit>
                                             <counter>BRANCH</counter>
                                             <value>COVEREDRATIO</value>
-                                            <minimum>0.70</minimum>
+                                            <minimum>${jacoco.util.branch.minimum}</minimum>
                                         </limit>
                                     </limits>
                                 </rule>
@@ -128,7 +160,7 @@
                 <configuration>
                     <configLocation>config/checkstyle.xml</configLocation>
                     <consoleOutput>true</consoleOutput>
-                    <failOnViolation>false</failOnViolation>
+                    <failOnViolation>true</failOnViolation>
                     <violationSeverity>warning</violationSeverity>
                     <includeTestSourceDirectory>false</includeTestSourceDirectory>
                 </configuration>

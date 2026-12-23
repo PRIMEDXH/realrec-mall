@@ -60,7 +60,9 @@ public class HomeController {
             if (heroCategories.add(r.getProduct().getCategoryKey())) {
                 hero.add(r.getProduct());
             }
-            if (hero.size() == 3) break;
+            if (hero.size() == 3) {
+                break;
+            }
         }
         List<Product> recent = recommendationService.recentlyViewed(uid, 4);
         model.addAttribute("rec", rec);

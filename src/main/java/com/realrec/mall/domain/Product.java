@@ -75,7 +75,9 @@ public class Product {
     public String getCategory() { return category; }
     public String getTags() { return tags; }
     public java.util.List<String> getTagList() {
-        if (tags == null || tags.isBlank()) return java.util.List.of();
+        if (tags == null || tags.isBlank()) {
+            return java.util.List.of();
+        }
         return java.util.Arrays.stream(tags.split(","))
                 .map(String::trim)
                 .filter(s -> !s.isEmpty())

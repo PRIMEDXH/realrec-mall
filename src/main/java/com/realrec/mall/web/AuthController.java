@@ -104,8 +104,12 @@ public class AuthController {
     }
 
     private String safeNext(String next) {
-        if (next == null || next.isBlank()) return "/";
-        if (!next.startsWith("/") || next.startsWith("//")) return "/";
+        if (next == null || next.isBlank()) {
+            return "/";
+        }
+        if (!next.startsWith("/") || next.startsWith("//")) {
+            return "/";
+        }
         return next;
     }
 }

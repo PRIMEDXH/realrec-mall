@@ -123,7 +123,9 @@ public class ProductController {
         List<HistoryItem> history = behaviorService.recent(uid, 14).stream()
                 .map(b -> {
                     Product p = productService.find(b.getProductId());
-                    if (p == null) return null;
+                    if (p == null) {
+                        return null;
+                    }
                     String tone = switch (b.getType()) {
                         case VIEW -> "view";
                         case CLICK -> "click";
@@ -174,12 +176,20 @@ public class ProductController {
     static class RelativeTime {
         static String format(java.time.LocalDateTime time) {
             long minutes = java.time.Duration.between(time, java.time.LocalDateTime.now()).toMinutes();
-            if (minutes < 1) return "刚刚";
-            if (minutes < 60) return minutes + " 分钟前";
+            if (minutes < 1) {
+                return "刚刚";
+            }
+            if (minutes < 60) {
+                return minutes + " 分钟前";
+            }
             long hours = minutes / 60;
-            if (hours < 24) return hours + " 小时前";
+            if (hours < 24) {
+                return hours + " 小时前";
+            }
             long days = hours / 24;
-            if (days < 30) return days + " 天前";
+            if (days < 30) {
+                return days + " 天前";
+            }
             return time.toLocalDate().toString();
         }
     }
