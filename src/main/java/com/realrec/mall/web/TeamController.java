@@ -28,7 +28,6 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -322,10 +321,16 @@ public class TeamController {
     }
 
     private String humanTime(long minutes) {
-        if (minutes < 1) return "刚刚";
-        if (minutes < 60) return minutes + " 分钟前";
+        if (minutes < 1) {
+            return "刚刚";
+        }
+        if (minutes < 60) {
+            return minutes + " 分钟前";
+        }
         long hours = minutes / 60;
-        if (hours < 24) return hours + " 小时前";
+        if (hours < 24) {
+            return hours + " 小时前";
+        }
         return (hours / 24) + " 天前";
     }
 
@@ -341,8 +346,12 @@ public class TeamController {
     public record ModelCard(ModelVersion version, long categories, int avgMatch, int avgScore,
                             String channelMix, long latencyMs, boolean online, boolean challenger) {
         public String getStatusLabel() {
-            if (online) return "在线";
-            if (challenger) return "影子 · 实验组";
+            if (online) {
+                return "在线";
+            }
+            if (challenger) {
+                return "影子 · 实验组";
+            }
             return "影子";
         }
     }

@@ -15,7 +15,6 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -139,7 +138,9 @@ public class RecommendationService {
         if (scored.isEmpty()) {
             coldStart = true;
             for (Product p : products) {
-                if (seen.contains(p.getId())) continue;
+                if (seen.contains(p.getId())) {
+                    continue;
+                }
                 double h = hot.getOrDefault(p.getId(), 0.0);
                 scored.add(new Recommendation(p, h, "COLD", "新用户热门精选", 0, 0, h));
             }
@@ -162,7 +163,9 @@ public class RecommendationService {
     private void buildCf(List<Behavior> mine, Long meId, LocalDateTime since,
                          Map<Long, Double> cf, Map<Long, Long> cfSource,
                          Map<Long, Double> cfSourceScore) {
-        if (mine.isEmpty()) return;
+        if (mine.isEmpty()) {
+            return;
+        }
         Map<Long, Double> myWeights = new HashMap<>();
         for (Behavior b : mine) {
             myWeights.merge(b.getProductId(), b.getType().getWeight() * recency(b, 5), Double::sum);
@@ -224,7 +227,9 @@ public class RecommendationService {
                 }
                 double contribution = sharedWeight * similarity
                         * other.getType().getWeight() * recency(other, 7);
-                if (contribution <= 0) continue;
+                if (contribution <= 0) {
+                    continue;
+                }
                 cf.merge(other.getProductId(), contribution, Double::sum);
                 double best = cfSourceScore.getOrDefault(other.getProductId(), -1.0);
                 if (contribution > best) {
@@ -244,7 +249,9 @@ public class RecommendationService {
 
         for (Behavior b : mine) {
             Product p = productMap.get(b.getProductId());
-            if (p == null) continue;
+            if (p == null) {
+                continue;
+            }
             double weight = b.getType().getWeight() * recency(b, 6);
             for (String tag : tagsOf(p)) {
                 tagAffinity.merge(tag, weight, Double::sum);
@@ -275,17 +282,25 @@ public class RecommendationService {
 
     private void buildHot(List<Behavior> all, Map<Long, Double> hot) {
         for (Behavior b : all) {
-            if (b.getType() == BehaviorType.DISLIKE) continue;
+            if (b.getType() == BehaviorType.DISLIKE) {
+                continue;
+            }
             long minutes = minutesSince(b);
-            if (minutes > 7 * 24 * 60L) continue;
+            if (minutes > 7 * 24 * 60L) {
+                continue;
+            }
             double score = b.getType().getWeight() * Math.exp(-minutes / (60.0 * 24 * 2));
             hot.merge(b.getProductId(), score, Double::sum);
         }
     }
 
     private String dominantChannel(double cf, double content, double hot) {
-        if (cf >= content && cf >= hot) return "CF";
-        if (content >= hot) return "CONTENT";
+        if (cf >= content && cf >= hot) {
+            return "CF";
+        }
+        if (content >= hot) {
+            return "CONTENT";
+        }
         return "HOT";
     }
 
@@ -316,7 +331,9 @@ public class RecommendationService {
         Map<String, Integer> perCategory = new HashMap<>();
         int cap = 2;
         for (Recommendation r : sorted) {
-            if (picked.size() >= limit) break;
+            if (picked.size() >= limit) {
+                break;
+            }
             String key = r.getProduct().getCategoryKey();
             int used = perCategory.getOrDefault(key, 0);
             if (used < cap) {
@@ -327,7 +344,9 @@ public class RecommendationService {
         if (picked.size() < limit) {
             int fillCap = Math.max(3, cap + 1);
             for (Recommendation r : sorted) {
-                if (picked.size() >= limit) break;
+                if (picked.size() >= limit) {
+                    break;
+                }
                 if (!picked.contains(r)) {
                     String key = r.getProduct().getCategoryKey();
                     if (perCategory.getOrDefault(key, 0) < fillCap) {
@@ -339,7 +358,9 @@ public class RecommendationService {
         }
         if (picked.size() < limit) {
             for (Recommendation r : sorted) {
-                if (picked.size() >= limit) break;
+                if (picked.size() >= limit) {
+                    break;
+                }
                 if (!picked.contains(r)) {
                     picked.add(r);
                 }
@@ -417,12 +438,16 @@ public class RecommendationService {
         Set<String> baseTags = new HashSet<>(tagsOf(product));
         List<Recommendation> scored = new ArrayList<>();
         for (Product p : products) {
-            if (p.getId().equals(product.getId())) continue;
+            if (p.getId().equals(product.getId())) {
+                continue;
+            }
             Set<String> tags = new HashSet<>(tagsOf(p));
             long shared = tags.stream().filter(baseTags::contains).count();
             double score = shared * 1.0 + (p.getCategoryKey().equals(product.getCategoryKey()) ? 1.6 : 0);
             score += hot.getOrDefault(p.getId(), 0.0) * 0.4;
-            if (score <= 0) continue;
+            if (score <= 0) {
+                continue;
+            }
             String topTag = tags.stream().filter(baseTags::contains).findFirst().orElse(null);
             String reason = topTag != null
                     ? "与「" + topTag + "」标签相近"
@@ -445,7 +470,9 @@ public class RecommendationService {
         for (Behavior b : mine) {
             if (b.getType() != BehaviorType.DISLIKE) {
                 last = productMap.get(b.getProductId());
-                if (last != null) break;
+                if (last != null) {
+                    break;
+                }
             }
         }
         if (last == null) {
@@ -467,12 +494,16 @@ public class RecommendationService {
                 .collect(Collectors.toMap(Product::getId, p -> p));
         Map<Long, Product> unique = new LinkedHashMap<>();
         for (Behavior b : mine) {
-            if (b.getType() == BehaviorType.DISLIKE) continue;
+            if (b.getType() == BehaviorType.DISLIKE) {
+                continue;
+            }
             Product p = productMap.get(b.getProductId());
             if (p != null) {
                 unique.putIfAbsent(p.getId(), p);
             }
-            if (unique.size() >= limit) break;
+            if (unique.size() >= limit) {
+                break;
+            }
         }
         return new ArrayList<>(unique.values());
     }
@@ -484,9 +515,13 @@ public class RecommendationService {
                 .collect(Collectors.toMap(Product::getId, p -> p));
         Map<String, Double> scores = new HashMap<>();
         for (Behavior b : mine) {
-            if (b.getType() == BehaviorType.DISLIKE) continue;
+            if (b.getType() == BehaviorType.DISLIKE) {
+                continue;
+            }
             Product p = productMap.get(b.getProductId());
-            if (p == null) continue;
+            if (p == null) {
+                continue;
+            }
             double w = b.getType().getWeight() * recency(b, 8);
             for (String tag : tagsOf(p)) {
                 scores.merge(tag, w, Double::sum);
@@ -533,7 +568,9 @@ public class RecommendationService {
     }
 
     private List<String> tagsOf(Product p) {
-        if (p.getTags() == null || p.getTags().isBlank()) return List.of();
+        if (p.getTags() == null || p.getTags().isBlank()) {
+            return List.of();
+        }
         return java.util.Arrays.stream(p.getTags().split(","))
                 .map(String::trim)
                 .filter(s -> !s.isEmpty())

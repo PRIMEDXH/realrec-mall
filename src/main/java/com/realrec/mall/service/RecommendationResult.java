@@ -35,7 +35,9 @@ public class RecommendationResult {
     }
 
     public int getChannelShare(String channel) {
-        if (items == null || items.isEmpty()) return 0;
+        if (items == null || items.isEmpty()) {
+            return 0;
+        }
         return (int) Math.round(getChannelCount(channel) * 100.0 / items.size());
     }
 }

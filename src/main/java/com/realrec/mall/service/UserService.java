@@ -43,7 +43,9 @@ public class UserService {
         Object uid = session.getAttribute(SESSION_UID);
         if (uid instanceof Long id) {
             User user = userRepository.findById(id).orElse(null);
-            if (user != null) return user;
+            if (user != null) {
+                return user;
+            }
         }
         return demoUser();
     }
@@ -77,7 +79,9 @@ public class UserService {
 
     @Transactional(readOnly = true)
     public User login(String username, String rawPassword) {
-        if (username == null || rawPassword == null) return null;
+        if (username == null || rawPassword == null) {
+            return null;
+        }
         User user = userRepository.findByUsername(username.trim().toLowerCase()).orElse(null);
         if (user == null || !passwordEncoder.matches(rawPassword, user.getPasswordHash())) {
             return null;

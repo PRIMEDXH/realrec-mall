@@ -78,7 +78,9 @@ public class ProductService {
     @Transactional(readOnly = true)
     public String categoryName(String key) {
         for (String[] def : CATEGORY_DEFS) {
-            if (def[0].equals(key)) return def[1];
+            if (def[0].equals(key)) {
+                return def[1];
+            }
         }
         return "全部商品";
     }
@@ -86,7 +88,9 @@ public class ProductService {
     @Transactional(readOnly = true)
     public String categoryColor(String key) {
         for (String[] def : CATEGORY_DEFS) {
-            if (def[0].equals(key)) return def[2];
+            if (def[0].equals(key)) {
+                return def[2];
+            }
         }
         return "#315C6B";
     }

@@ -16,7 +16,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
@@ -25,7 +24,7 @@ import java.util.Set;
 @Component
 public class DataSeeder implements CommandLineRunner {
 
-    private static final Logger log = LoggerFactory.getLogger(DataSeeder.class);
+    private static final Logger LOG = LoggerFactory.getLogger(DataSeeder.class);
 
     private final ProductRepository productRepository;
     private final UserRepository userRepository;
@@ -46,14 +45,14 @@ public class DataSeeder implements CommandLineRunner {
     @Transactional
     public void run(String... args) {
         if (productRepository.count() > 0) {
-            log.info("Seed skipped: products already exist ({} items)", productRepository.count());
+            LOG.info("Seed skipped: products already exist ({} items)", productRepository.count());
             return;
         }
         long start = System.currentTimeMillis();
         List<Product> products = seedProducts();
         List<User> users = seedUsers();
         int behaviors = seedBehaviors(products, users);
-        log.info("Seeded {} products, {} users, {} behaviors in {} ms",
+        LOG.info("Seeded {} products, {} users, {} behaviors in {} ms",
                 products.size(), users.size(), behaviors, System.currentTimeMillis() - start);
     }
 
@@ -170,10 +169,15 @@ public class DataSeeder implements CommandLineRunner {
         LocalDateTime now = LocalDateTime.now();
         for (int i = 0; i < nicknames.length; i++) {
             String username;
-            if (i == 0) username = "demo";
-            else if (i == 1) username = "lin";
-            else if (i == 2) username = "chen";
-            else username = String.format("u%03d", i + 1);
+            if (i == 0) {
+                username = "demo";
+            } else if (i == 1) {
+                username = "lin";
+            } else if (i == 2) {
+                username = "chen";
+            } else {
+                username = String.format("u%03d", i + 1);
+            }
             users.add(new User(username, hash, nicknames[i], colors[i % colors.length],
                     "喜欢慢慢挑，也喜欢被懂。", now.minusDays(30 - i % 20)));
         }
@@ -189,10 +193,15 @@ public class DataSeeder implements CommandLineRunner {
         for (int ui = 0; ui < users.size(); ui++) {
             User user = users.get(ui);
             String[] prefer;
-            if (ui == 0) prefer = new String[]{"coffee", "commute", "sport"};
-            else if (ui == 1) prefer = new String[]{"home", "coffee", "care"};
-            else if (ui == 2) prefer = new String[]{"digital", "sport", "pet"};
-            else prefer = new String[]{keys[ui % 8], keys[(ui + 3) % 8], keys[(ui + 5) % 8]};
+            if (ui == 0) {
+                prefer = new String[]{"coffee", "commute", "sport"};
+            } else if (ui == 1) {
+                prefer = new String[]{"home", "coffee", "care"};
+            } else if (ui == 2) {
+                prefer = new String[]{"digital", "sport", "pet"};
+            } else {
+                prefer = new String[]{keys[ui % 8], keys[(ui + 3) % 8], keys[(ui + 5) % 8]};
+            }
 
             Set<Long> used = new HashSet<>();
             int count = 13 + random.nextInt(6);
@@ -241,20 +250,30 @@ public class DataSeeder implements CommandLineRunner {
                 pool.add(p);
             }
         }
-        if (pool.isEmpty()) return null;
+        if (pool.isEmpty()) {
+            return null;
+        }
         return pool.get(random.nextInt(pool.size()));
     }
 
     private BehaviorType randomType(Random random) {
         double r = random.nextDouble();
-        if (r < 0.45) return BehaviorType.VIEW;
-        if (r < 0.77) return BehaviorType.CLICK;
-        if (r < 0.93) return BehaviorType.FAVORITE;
+        if (r < 0.45) {
+            return BehaviorType.VIEW;
+        }
+        if (r < 0.77) {
+            return BehaviorType.CLICK;
+        }
+        if (r < 0.93) {
+            return BehaviorType.FAVORITE;
+        }
         return BehaviorType.DISLIKE;
     }
 
     private String sourceFor(BehaviorType type, Random random) {
-        if (type == BehaviorType.FAVORITE) return "detail";
+        if (type == BehaviorType.FAVORITE) {
+            return "detail";
+        }
         String[] sources = {"home", "detail", "search", "category"};
         return sources[random.nextInt(sources.length)];
     }

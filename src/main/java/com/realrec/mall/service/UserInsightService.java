@@ -41,10 +41,16 @@ public class UserInsightService {
 
         public String getLastLabel() {
             long minutes = Math.max(0, Duration.between(lastAt, LocalDateTime.now()).toMinutes());
-            if (minutes < 1) return "刚刚";
-            if (minutes < 60) return minutes + " 分钟前";
+            if (minutes < 1) {
+                return "刚刚";
+            }
+            if (minutes < 60) {
+                return minutes + " 分钟前";
+            }
             long hours = minutes / 60;
-            if (hours < 24) return hours + " 小时前";
+            if (hours < 24) {
+                return hours + " 小时前";
+            }
             return (hours / 24) + " 天前";
         }
     }
@@ -105,9 +111,13 @@ public class UserInsightService {
         Map<String, Double> weights = new HashMap<>();
         long total = 0;
         for (Behavior b : mine) {
-            if (b.getType() == BehaviorType.DISLIKE) continue;
+            if (b.getType() == BehaviorType.DISLIKE) {
+                continue;
+            }
             Product p = products.get(b.getProductId());
-            if (p == null) continue;
+            if (p == null) {
+                continue;
+            }
             counts.merge(p.getCategoryKey(), 1L, Long::sum);
             weights.merge(p.getCategoryKey(),
                     b.getType().getWeight() * recency(b), Double::sum);
