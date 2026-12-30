@@ -47,9 +47,3 @@ jobs:
           docker tag realrec-mall:ci "$IMG:sealos"
           docker push "$IMG:latest"
           docker push "$IMG:sealos"
-
-      - name: 尝试将镜像包设为公开
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh api --method PATCH /user/packages/container/realrec-mall -f visibility=public
