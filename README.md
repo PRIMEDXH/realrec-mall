@@ -60,7 +60,7 @@ realrec-mall/
 | 环节 | 工具 | 规则 |
 | --- | --- | --- |
 | 静态检查 | Checkstyle 3.6.0 | `config/checkstyle.xml`，0 warning 才通过（`failOnViolation=true`） |
-| 单元/集成测试 | JUnit 5 + Mockito + MockMvc | 76 个用例全部通过（行覆盖 95.8%、分支 82.8%） |
+| 单元/集成测试 | JUnit 5 + Mockito + MockMvc | 76 个用例全部通过（行覆盖 95.5%、分支 82.9%） |
 | 覆盖率门禁 | JaCoCo 0.8.12 | 全项目行 ≥ 80%、分支 ≥ 65%；`util` 包行 ≥ 80%、分支 ≥ 70% |
 | 覆盖率报告 | JaCoCo | `target/site/jacoco/index.html`（数据文件在系统临时目录 `realrec-mall-jacoco.exec`，规避中文路径写入问题） |
 | 持续集成 | GitHub Actions | `.github/workflows/ci.yml`，push / PR 到 `main` 自动执行 `mvn -B clean verify` 并上传报告 |
