@@ -1,5 +1,14 @@
 # 变更记录
 
+## V1.2（2027-01-02，实验五：软件系统测试与部署）
+
+- 安全：未登录访客调用 `POST /api/behaviors` 由“以 demo 身份写入”改为返回 401（DF-11）；`POST /team/models/activate` 要求登录且校验模型键（DF-12）；登录 `next` 参数拒绝反斜杠与控制字符（DF-14）。
+- 修复：行为来源 `source` 超长（>24 字符）由 500 改为截断落库（DF-13）；`/team/experiment` 与 `/team` 过时文案改为“已落库 experiment_metric，重启保留（单实例）”（DF-15）。
+- 并发：`BehaviorService.toggleFavorite` 单实例串行化，修复并发收藏产生重复 FAVORITE 行（DF-16，C4 用例复现 10 行残留）。
+- 性能：商品目录内存缓存（`ProductService`、`RecommendationService`）、全局模型收藏查询去重、`behaviors.createdAt` 索引、A/B 指标改为原子 UPDATE 累加；压测见 `docs/evidence/lab5/perf-compare.png`。
+- 测试：62 → 76 个用例，新增 `Lab5SecurityBoundaryTest`（9 个越权/异常/边界用例）与 `Lab5ConcurrencyTest`（4 个并发用例）；覆盖率行 95.8%、分支 82.8%。
+- 运维：新增 `scripts/perf/load_test.py`、`scripts/ops/health_watch.py`、`.github/workflows/ops-drill.yml`（备份/恢复/回滚演练），`deploy-image` 增加 main 触发与 `:exp5` 标签。
+
 ## V1.1（2026-12-23，tag exp4-final）
 
 - 质量：修复 60 条 Checkstyle warning（NeedBraces 56、UnusedImports 3、ConstantName 1），`failOnViolation` 改为 `true`，0 违规才允许构建通过。

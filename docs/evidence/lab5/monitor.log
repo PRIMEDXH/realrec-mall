@@ -1,0 +1,12 @@
+# health_watch start base=http://127.0.0.1:8090 interval=2.0s pages=/,/team/recall,/team/experiment
+2027-01-02 14:56:23 round=1 health=200(18.9ms) /=200(26ms) /team/recall=200(23ms) /team/experiment=200(8ms) -> OK
+2027-01-02 14:56:25 round=2 health=200(16.8ms) /=200(25ms) /team/recall=200(24ms) /team/experiment=200(15ms) -> OK
+2027-01-02 14:56:27 round=3 health=200(19.1ms) /=200(25ms) /team/recall=200(25ms) /team/experiment=200(15ms) -> OK
+2027-01-02 14:56:29 round=4 health=200(15.6ms) /=200(25ms) /team/recall=200(24ms) /team/experiment=200(3ms) -> OK
+2027-01-02 14:56:31 round=5 health=200(2.7ms) /=200(35ms) /team/recall=200(23ms) /team/experiment=200(14ms) -> OK
+2027-01-02 14:56:33 round=6 health=200(13.6ms) /=200(11ms) /team/recall=200(4ms) /team/experiment=200(3ms) -> OK
+2027-01-02 14:56:35 round=7 health=200(2.0ms) /=200(21ms) /team/recall=200(28ms) /team/experiment=200(30ms) -> OK
+2027-01-02 14:56:37 round=8 health=200(12.7ms) /=200(11ms) /team/recall=200(25ms) /team/experiment=200(28ms) -> OK
+2027-01-02 14:56:39 round=9 health=200(12.0ms) /=200(25ms) /team/recall=200(24ms) /team/experiment=200(14ms) -> OK
+2027-01-02 14:56:41 round=10 health=200(2.2ms) /=200(12ms) /team/recall=200(27ms) /team/experiment=200(3ms) -> OK
+# health_watch done rounds=10 alerts=0

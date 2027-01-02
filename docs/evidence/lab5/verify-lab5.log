@@ -1,0 +1,188 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ----------------------< com.realrec:realrec-mall >----------------------
+[INFO] Building realrec-mall 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.3.2:clean (default-clean) @ realrec-mall ---
+[INFO] Deleting C:\Users\prime\Desktop\实时推荐平台\realrec-mall\target
+[INFO] 
+[INFO] --- checkstyle:3.6.0:check (checkstyle-validate) @ realrec-mall ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] --- jacoco:0.8.12:prepare-agent (prepare-agent) @ realrec-mall ---
+[INFO] argLine set to -javaagent:D:\\CS24SEB\\maven\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\Users\\prime\\AppData\\Local\\Temp\\realrec-mall-jacoco.exec
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ realrec-mall ---
+[INFO] Copying 2 resources from src\main\resources to target\classes
+[INFO] Copying 18 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ realrec-mall ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 31 source files with javac [debug parameters release 21] to target\classes
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ realrec-mall ---
+[INFO] Copying 1 resource from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ realrec-mall ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 14 source files with javac [debug parameters release 21] to target\test-classes
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ realrec-mall ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.realrec.mall.service.BehaviorServiceTest
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (D:\CS24SEB\maven\repository\net\bytebuddy\byte-buddy-agent\1.14.19\byte-buddy-agent-1.14.19.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.893 s -- in com.realrec.mall.service.BehaviorServiceTest
+[INFO] Running com.realrec.mall.service.ExperimentMetricsServiceTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.124 s -- in com.realrec.mall.service.ExperimentMetricsServiceTest
+[INFO] Running com.realrec.mall.service.Lab5ConcurrencyTest
+14:52:52.051 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.realrec.mall.service.Lab5ConcurrencyTest]: Lab5ConcurrencyTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+14:52:52.344 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.realrec.mall.RealRecMallApplication for test class com.realrec.mall.service.Lab5ConcurrencyTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.5)
+
+2027-01-02T14:52:53.430+08:00  INFO 40676 --- [realrec-mall] [           main] c.r.mall.service.Lab5ConcurrencyTest     : Starting Lab5ConcurrencyTest using Java 21.0.12.1 with PID 40676 (started by prime in C:\Users\prime\Desktop\实时推荐平台\realrec-mall)
+2027-01-02T14:52:53.433+08:00  INFO 40676 --- [realrec-mall] [           main] c.r.mall.service.Lab5ConcurrencyTest     : The following 1 profile is active: "test"
+2027-01-02T14:52:54.715+08:00  INFO 40676 --- [realrec-mall] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2027-01-02T14:52:54.811+08:00  INFO 40676 --- [realrec-mall] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 83 ms. Found 4 JPA repository interfaces.
+2027-01-02T14:52:55.492+08:00  INFO 40676 --- [realrec-mall] [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2027-01-02T14:52:55.650+08:00  INFO 40676 --- [realrec-mall] [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.5.3.Final
+2027-01-02T14:52:55.735+08:00  INFO 40676 --- [realrec-mall] [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2027-01-02T14:52:55.975+08:00  INFO 40676 --- [realrec-mall] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2027-01-02T14:52:56.037+08:00  INFO 40676 --- [realrec-mall] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2027-01-02T14:52:56.437+08:00  INFO 40676 --- [realrec-mall] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:mem:realrec-test user=SA
+2027-01-02T14:52:56.440+08:00  INFO 40676 --- [realrec-mall] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2027-01-02T14:52:57.375+08:00  INFO 40676 --- [realrec-mall] [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2027-01-02T14:52:57.416+08:00  INFO 40676 --- [realrec-mall] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2027-01-02T14:52:57.761+08:00  INFO 40676 --- [realrec-mall] [           main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+2027-01-02T14:52:59.246+08:00  INFO 40676 --- [realrec-mall] [           main] c.r.mall.service.Lab5ConcurrencyTest     : Started Lab5ConcurrencyTest in 6.484 seconds (process running for 10.714)
+2027-01-02T14:52:59.804+08:00  INFO 40676 --- [realrec-mall] [           main] com.realrec.mall.config.DataSeeder       : Seeded 60 products, 40 users, 513 behaviors in 387 ms
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 9.974 s -- in com.realrec.mall.service.Lab5ConcurrencyTest
+[INFO] Running com.realrec.mall.service.ProductServiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.020 s -- in com.realrec.mall.service.ProductServiceTest
+[INFO] Running com.realrec.mall.service.RecommendationServiceMockitoTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.014 s -- in com.realrec.mall.service.RecommendationServiceMockitoTest
+[INFO] Running com.realrec.mall.service.RecommendationServiceTest
+2027-01-02T14:53:01.813+08:00  INFO 40676 --- [realrec-mall] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.realrec.mall.service.RecommendationServiceTest]: RecommendationServiceTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2027-01-02T14:53:01.815+08:00  INFO 40676 --- [realrec-mall] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.realrec.mall.RealRecMallApplication for test class com.realrec.mall.service.RecommendationServiceTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.097 s -- in com.realrec.mall.service.RecommendationServiceTest
+[INFO] Running com.realrec.mall.service.ServingConfigServiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s -- in com.realrec.mall.service.ServingConfigServiceTest
+[INFO] Running com.realrec.mall.service.TeamRosterTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.realrec.mall.service.TeamRosterTest
+[INFO] Running com.realrec.mall.service.UserInsightServiceTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.137 s -- in com.realrec.mall.service.UserInsightServiceTest
+[INFO] Running com.realrec.mall.service.UserServiceTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.142 s -- in com.realrec.mall.service.UserServiceTest
+[INFO] Running com.realrec.mall.util.DateUtilsTest
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.022 s -- in com.realrec.mall.util.DateUtilsTest
+[INFO] Running com.realrec.mall.web.ApiControllerMockMvcTest
+2027-01-02T14:53:02.254+08:00  INFO 40676 --- [realrec-mall] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.realrec.mall.web.ApiControllerMockMvcTest]: ApiControllerMockMvcTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2027-01-02T14:53:02.316+08:00  INFO 40676 --- [realrec-mall] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.realrec.mall.RealRecMallApplication for test class com.realrec.mall.web.ApiControllerMockMvcTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.5)
+
+2027-01-02T14:53:02.367+08:00  INFO 40676 --- [realrec-mall] [           main] c.r.mall.web.ApiControllerMockMvcTest    : Starting ApiControllerMockMvcTest using Java 21.0.12.1 with PID 40676 (started by prime in C:\Users\prime\Desktop\实时推荐平台\realrec-mall)
+2027-01-02T14:53:02.367+08:00  INFO 40676 --- [realrec-mall] [           main] c.r.mall.web.ApiControllerMockMvcTest    : No active profile set, falling back to 1 default profile: "default"
+2027-01-02T14:53:02.952+08:00  INFO 40676 --- [realrec-mall] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2027-01-02T14:53:02.952+08:00  INFO 40676 --- [realrec-mall] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2027-01-02T14:53:02.953+08:00  INFO 40676 --- [realrec-mall] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2027-01-02T14:53:02.968+08:00  INFO 40676 --- [realrec-mall] [           main] c.r.mall.web.ApiControllerMockMvcTest    : Started ApiControllerMockMvcTest in 0.649 seconds (process running for 14.436)
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.320 s -- in com.realrec.mall.web.ApiControllerMockMvcTest
+[INFO] Running com.realrec.mall.web.Lab5SecurityBoundaryTest
+2027-01-02T14:53:03.566+08:00  INFO 40676 --- [realrec-mall] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.realrec.mall.web.Lab5SecurityBoundaryTest]: Lab5SecurityBoundaryTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2027-01-02T14:53:03.570+08:00  INFO 40676 --- [realrec-mall] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.realrec.mall.RealRecMallApplication for test class com.realrec.mall.web.Lab5SecurityBoundaryTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.5)
+
+2027-01-02T14:53:03.614+08:00  INFO 40676 --- [realrec-mall] [           main] c.r.mall.web.Lab5SecurityBoundaryTest    : Starting Lab5SecurityBoundaryTest using Java 21.0.12.1 with PID 40676 (started by prime in C:\Users\prime\Desktop\实时推荐平台\realrec-mall)
+2027-01-02T14:53:03.615+08:00  INFO 40676 --- [realrec-mall] [           main] c.r.mall.web.Lab5SecurityBoundaryTest    : The following 1 profile is active: "test"
+2027-01-02T14:53:03.841+08:00  INFO 40676 --- [realrec-mall] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2027-01-02T14:53:03.860+08:00  INFO 40676 --- [realrec-mall] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 18 ms. Found 4 JPA repository interfaces.
+2027-01-02T14:53:03.975+08:00  INFO 40676 --- [realrec-mall] [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2027-01-02T14:53:03.980+08:00  INFO 40676 --- [realrec-mall] [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2027-01-02T14:53:03.991+08:00  INFO 40676 --- [realrec-mall] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2027-01-02T14:53:03.993+08:00  INFO 40676 --- [realrec-mall] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Starting...
+2027-01-02T14:53:03.995+08:00  INFO 40676 --- [realrec-mall] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-2 - Added connection conn10: url=jdbc:h2:mem:realrec-test user=SA
+2027-01-02T14:53:03.996+08:00  INFO 40676 --- [realrec-mall] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Start completed.
+2027-01-02T14:53:04.095+08:00  INFO 40676 --- [realrec-mall] [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2027-01-02T14:53:04.105+08:00  INFO 40676 --- [realrec-mall] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2027-01-02T14:53:04.375+08:00  INFO 40676 --- [realrec-mall] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2027-01-02T14:53:04.375+08:00  INFO 40676 --- [realrec-mall] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2027-01-02T14:53:04.376+08:00  INFO 40676 --- [realrec-mall] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2027-01-02T14:53:04.381+08:00  INFO 40676 --- [realrec-mall] [           main] c.r.mall.web.Lab5SecurityBoundaryTest    : Started Lab5SecurityBoundaryTest in 0.808 seconds (process running for 15.85)
+2027-01-02T14:53:04.569+08:00  INFO 40676 --- [realrec-mall] [           main] com.realrec.mall.config.DataSeeder       : Seeded 60 products, 40 users, 513 behaviors in 183 ms
+2027-01-02T14:53:04.688+08:00  WARN 40676 --- [realrec-mall] [           main] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.http.converter.HttpMessageNotReadableException: JSON parse error: Unexpected character ('b' (code 98)): was expecting double-quote to start field name]
+2027-01-02T14:53:04.709+08:00  WARN 40676 --- [realrec-mall] [           main] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'GET' is not supported]
+2027-01-02T14:53:04.712+08:00  WARN 40676 --- [realrec-mall] [           main] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.HttpMediaTypeNotSupportedException: Content-Type 'text/plain;charset=UTF-8' is not supported]
+2027-01-02T14:53:04.851+08:00  WARN 40676 --- [realrec-mall] [           main] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.method.annotation.MethodArgumentTypeMismatchException: Method parameter 'limit': Failed to convert value of type 'java.lang.String' to required type 'int'; For input string: "abc"]
+2027-01-02T14:53:04.877+08:00  WARN 40676 --- [realrec-mall] [           main] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.method.annotation.MethodArgumentTypeMismatchException: Method parameter 'id': Failed to convert value of type 'java.lang.String' to required type 'java.lang.Long'; For input string: "abc"]
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.478 s -- in com.realrec.mall.web.Lab5SecurityBoundaryTest
+[INFO] Running com.realrec.mall.web.WebPagesIntegrationTest
+2027-01-02T14:53:07.045+08:00  INFO 40676 --- [realrec-mall] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.realrec.mall.web.WebPagesIntegrationTest]: WebPagesIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2027-01-02T14:53:07.047+08:00  INFO 40676 --- [realrec-mall] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.realrec.mall.RealRecMallApplication for test class com.realrec.mall.web.WebPagesIntegrationTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.961 s -- in com.realrec.mall.web.WebPagesIntegrationTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 76, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jacoco:0.8.12:report (report) @ realrec-mall ---
+[INFO] Loading execution data file C:\Users\prime\AppData\Local\Temp\realrec-mall-jacoco.exec
+[INFO] Analyzed bundle 'realrec-mall' with 39 classes
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ realrec-mall ---
+[INFO] Building jar: C:\Users\prime\Desktop\实时推荐平台\realrec-mall\target\realrec-mall-1.0.0.jar
+[INFO] 
+[INFO] --- spring-boot:3.3.5:repackage (repackage) @ realrec-mall ---
+[INFO] Replacing main artifact C:\Users\prime\Desktop\实时推荐平台\realrec-mall\target\realrec-mall-1.0.0.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to C:\Users\prime\Desktop\实时推荐平台\realrec-mall\target\realrec-mall-1.0.0.jar.original
+[INFO] 
+[INFO] --- jacoco:0.8.12:check (check) @ realrec-mall ---
+[INFO] Loading execution data file C:\Users\prime\AppData\Local\Temp\realrec-mall-jacoco.exec
+[INFO] Analyzed bundle 'realrec-mall' with 39 classes
+[INFO] All coverage checks have been met.
+[INFO] 
+[INFO] --- jacoco:0.8.12:check (check-util) @ realrec-mall ---
+[INFO] Loading execution data file C:\Users\prime\AppData\Local\Temp\realrec-mall-jacoco.exec
+[INFO] Analyzed bundle 'realrec-mall' with 1 classes
+[INFO] All coverage checks have been met.
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  29.260 s
+[INFO] Finished at: 2027-01-02T14:53:10+08:00
+[INFO] ------------------------------------------------------------------------
