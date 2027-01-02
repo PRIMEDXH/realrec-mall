@@ -110,6 +110,9 @@ public class AuthController {
         if (!next.startsWith("/") || next.startsWith("//")) {
             return "/";
         }
+        if (next.indexOf('\\') >= 0 || next.chars().anyMatch(c -> c < 0x20 || c == 0x7f)) {
+            return "/";
+        }
         return next;
     }
 }

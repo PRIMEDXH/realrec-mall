@@ -39,8 +39,11 @@ public class GlobalModelAdvice {
         model.addAttribute("me", me);
         model.addAttribute("guest", guest);
         model.addAttribute("categories", productService.categories());
-        model.addAttribute("favoriteIds", me == null ? java.util.Set.of() : behaviorService.favoriteIds(me.getId()));
-        model.addAttribute("favoriteCount", me == null ? 0 : behaviorService.favoriteProducts(me.getId()).size());
+        java.util.List<com.realrec.mall.domain.Product> favorites =
+                me == null ? java.util.List.of() : behaviorService.favoriteProducts(me.getId());
+        model.addAttribute("favoriteIds", favorites.stream()
+                .map(com.realrec.mall.domain.Product::getId).collect(java.util.stream.Collectors.toSet()));
+        model.addAttribute("favoriteCount", favorites.size());
         model.addAttribute("teamMembers", teamRoster.members());
         model.addAttribute("today", LocalDate.now());
     }

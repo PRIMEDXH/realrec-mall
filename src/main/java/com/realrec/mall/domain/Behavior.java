@@ -15,7 +15,8 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "behaviors", indexes = {
         @Index(name = "idx_behavior_user_time", columnList = "userId,createdAt"),
-        @Index(name = "idx_behavior_product", columnList = "productId")
+        @Index(name = "idx_behavior_product", columnList = "productId"),
+        @Index(name = "idx_behavior_time", columnList = "createdAt")
 })
 public class Behavior {
 

@@ -37,13 +37,27 @@ public class BehaviorService {
             behaviorRepository.findFirstByUserIdAndProductIdAndType(userId, productId, BehaviorType.DISLIKE)
                     .ifPresent(behaviorRepository::delete);
         }
-        Behavior behavior = new Behavior(userId, productId, type,
-                source == null || source.isBlank() ? "web" : source, LocalDateTime.now());
+        Behavior behavior = new Behavior(userId, productId, type, normalizeSource(source), LocalDateTime.now());
         return behaviorRepository.save(behavior);
     }
 
-    @Transactional
-    public boolean toggleFavorite(Long userId, Long productId) {
+    /**
+     * 来源字段落库长度为 24，超长输入截断，避免数据库约束异常直接冒成 500。
+     */
+    static String normalizeSource(String source) {
+        String value = source == null ? "" : source.trim();
+        if (value.isEmpty()) {
+            return "web";
+        }
+        return value.length() > 24 ? value.substring(0, 24) : value;
+    }
+
+    /**
+     * 收藏切换：并发请求下先查后写会产生重复 FAVORITE 行（实验五 C4 复现），
+     * 单实例下用 synchronized 串行化，且不加方法级事务，保证每次仓库调用提交后再释放锁。
+     * 多实例部署仍需数据库唯一约束或悲观锁兜底。
+     */
+    public synchronized boolean toggleFavorite(Long userId, Long productId) {
         var existing = behaviorRepository.findFirstByUserIdAndProductIdAndType(userId, productId, BehaviorType.FAVORITE);
         if (existing.isPresent()) {
             behaviorRepository.delete(existing.get());

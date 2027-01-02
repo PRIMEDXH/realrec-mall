@@ -1,0 +1,169 @@
+{
+  "url": "http://127.0.0.1:8090",
+  "label": "optimized-endpoints",
+  "note": "单接口单并发 6s，预热 1s；/me 另测 25 并发",
+  "results": [
+    {
+      "path": "/api/recommendations?limit=8",
+      "concurrency": 1,
+      "duration_s": 6.0,
+      "requests": 2924,
+      "success": 2924,
+      "errors": 0,
+      "error_rate_pct": 0.0,
+      "rps": 487.2,
+      "avg_ms": 2.0,
+      "p50_ms": 1.6,
+      "p95_ms": 3.9,
+      "p99_ms": 11.0,
+      "max_ms": 57.7,
+      "statuses": {
+        "200": 2924
+      }
+    },
+    {
+      "path": "/",
+      "concurrency": 1,
+      "duration_s": 6.0,
+      "requests": 392,
+      "success": 392,
+      "errors": 0,
+      "error_rate_pct": 0.0,
+      "rps": 65.3,
+      "avg_ms": 15.3,
+      "p50_ms": 13.6,
+      "p95_ms": 24.7,
+      "p99_ms": 34.0,
+      "max_ms": 48.7,
+      "statuses": {
+        "200": 392
+      }
+    },
+    {
+      "path": "/products",
+      "concurrency": 1,
+      "duration_s": 6.01,
+      "requests": 132,
+      "success": 132,
+      "errors": 0,
+      "error_rate_pct": 0.0,
+      "rps": 22.0,
+      "avg_ms": 45.5,
+      "p50_ms": 41.2,
+      "p95_ms": 64.4,
+      "p99_ms": 69.8,
+      "max_ms": 72.7,
+      "statuses": {
+        "200": 132
+      }
+    },
+    {
+      "path": "/favorites",
+      "concurrency": 1,
+      "duration_s": 6.0,
+      "requests": 1441,
+      "success": 1441,
+      "errors": 0,
+      "error_rate_pct": 0.0,
+      "rps": 240.1,
+      "avg_ms": 4.2,
+      "p50_ms": 3.6,
+      "p95_ms": 7.7,
+      "p99_ms": 14.2,
+      "max_ms": 29.9,
+      "statuses": {
+        "200": 1441
+      }
+    },
+    {
+      "path": "/me",
+      "concurrency": 1,
+      "duration_s": 6.01,
+      "requests": 430,
+      "success": 430,
+      "errors": 0,
+      "error_rate_pct": 0.0,
+      "rps": 71.6,
+      "avg_ms": 14.0,
+      "p50_ms": 12.6,
+      "p95_ms": 22.9,
+      "p99_ms": 34.1,
+      "max_ms": 43.4,
+      "statuses": {
+        "200": 430
+      }
+    },
+    {
+      "path": "/team/recall",
+      "concurrency": 1,
+      "duration_s": 6.0,
+      "requests": 1288,
+      "success": 1288,
+      "errors": 0,
+      "error_rate_pct": 0.0,
+      "rps": 214.6,
+      "avg_ms": 4.7,
+      "p50_ms": 4.0,
+      "p95_ms": 8.2,
+      "p99_ms": 15.1,
+      "max_ms": 36.5,
+      "statuses": {
+        "200": 1288
+      }
+    },
+    {
+      "path": "/team/experiment",
+      "concurrency": 1,
+      "duration_s": 6.0,
+      "requests": 2014,
+      "success": 2014,
+      "errors": 0,
+      "error_rate_pct": 0.0,
+      "rps": 335.6,
+      "avg_ms": 3.0,
+      "p50_ms": 2.5,
+      "p95_ms": 5.7,
+      "p99_ms": 11.8,
+      "max_ms": 28.6,
+      "statuses": {
+        "200": 2014
+      }
+    },
+    {
+      "path": "/team/models",
+      "concurrency": 1,
+      "duration_s": 6.0,
+      "requests": 927,
+      "success": 927,
+      "errors": 0,
+      "error_rate_pct": 0.0,
+      "rps": 154.5,
+      "avg_ms": 6.5,
+      "p50_ms": 5.6,
+      "p95_ms": 11.8,
+      "p99_ms": 18.2,
+      "max_ms": 35.6,
+      "statuses": {
+        "200": 927
+      }
+    },
+    {
+      "path": "/me",
+      "concurrency": 25,
+      "duration_s": 6.03,
+      "requests": 3277,
+      "success": 3277,
+      "errors": 0,
+      "error_rate_pct": 0.0,
+      "rps": 543.3,
+      "avg_ms": 45.8,
+      "p50_ms": 42.3,
+      "p95_ms": 70.6,
+      "p99_ms": 86.8,
+      "max_ms": 105.5,
+      "statuses": {
+        "200": 3277
+      }
+    }
+  ]
+}

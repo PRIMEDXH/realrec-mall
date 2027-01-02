@@ -34,6 +34,18 @@ public class RecommendationService {
     private final ProductRepository productRepository;
     private final BehaviorRepository behaviorRepository;
 
+    /** 商品目录运行期只读，缓存后避免首页一次渲染里多次 findAll（实验五性能优化）。 */
+    private volatile List<Product> catalog;
+
+    private List<Product> catalog() {
+        List<Product> current = catalog;
+        if (current == null) {
+            current = List.copyOf(productRepository.findAll());
+            catalog = current;
+        }
+        return current;
+    }
+
     public RecommendationService(ProductRepository productRepository,
                                  BehaviorRepository behaviorRepository) {
         this.productRepository = productRepository;
@@ -66,7 +78,7 @@ public class RecommendationService {
         long started = System.nanoTime();
         LocalDateTime since = LocalDateTime.now().minusDays(WINDOW_DAYS);
         LocalDateTime hotSince = LocalDateTime.now().minusDays(HOT_WINDOW_DAYS);
-        List<Product> products = productRepository.findAll();
+        List<Product> products = catalog();
         List<Behavior> mineAll = behaviorRepository.findByUserIdOrderByCreatedAtDesc(userId);
         List<Behavior> hotWindow = behaviorRepository.findByCreatedAtAfterOrderByCreatedAtDesc(hotSince);
         Map<Long, Product> productMap = products.stream()
@@ -383,7 +395,7 @@ public class RecommendationService {
     public Recommendation explain(Long userId, Product product) {
         LocalDateTime since = LocalDateTime.now().minusDays(WINDOW_DAYS);
         LocalDateTime hotSince = LocalDateTime.now().minusDays(HOT_WINDOW_DAYS);
-        List<Product> products = productRepository.findAll();
+        List<Product> products = catalog();
         List<Behavior> hotWindow = behaviorRepository.findByCreatedAtAfterOrderByCreatedAtDesc(hotSince);
         Map<Long, Product> productMap = products.stream()
                 .collect(Collectors.toMap(Product::getId, p -> p));
@@ -429,7 +441,7 @@ public class RecommendationService {
     @Transactional(readOnly = true)
     public List<Recommendation> similar(Product product, int limit) {
         LocalDateTime hotSince = LocalDateTime.now().minusDays(HOT_WINDOW_DAYS);
-        List<Product> products = productRepository.findAll();
+        List<Product> products = catalog();
         List<Behavior> hotWindow = behaviorRepository.findByCreatedAtAfterOrderByCreatedAtDesc(hotSince);
         Map<Long, Double> hot = new HashMap<>();
         buildHot(hotWindow, hot);
@@ -465,7 +477,7 @@ public class RecommendationService {
     public List<Recommendation> becauseYouViewed(Long userId, int limit) {
         List<Behavior> mine = behaviorRepository.findByUserIdOrderByCreatedAtDesc(userId);
         Product last = null;
-        Map<Long, Product> productMap = productRepository.findAll().stream()
+        Map<Long, Product> productMap = catalog().stream()
                 .collect(Collectors.toMap(Product::getId, p -> p));
         for (Behavior b : mine) {
             if (b.getType() != BehaviorType.DISLIKE) {
@@ -490,7 +502,7 @@ public class RecommendationService {
     @Transactional(readOnly = true)
     public List<Product> recentlyViewed(Long userId, int limit) {
         List<Behavior> mine = behaviorRepository.findByUserIdOrderByCreatedAtDesc(userId);
-        Map<Long, Product> productMap = productRepository.findAll().stream()
+        Map<Long, Product> productMap = catalog().stream()
                 .collect(Collectors.toMap(Product::getId, p -> p));
         Map<Long, Product> unique = new LinkedHashMap<>();
         for (Behavior b : mine) {
@@ -511,7 +523,7 @@ public class RecommendationService {
     @Transactional(readOnly = true)
     public List<String> topTags(Long userId, int limit) {
         List<Behavior> mine = behaviorRepository.findByUserIdOrderByCreatedAtDesc(userId);
-        Map<Long, Product> productMap = productRepository.findAll().stream()
+        Map<Long, Product> productMap = catalog().stream()
                 .collect(Collectors.toMap(Product::getId, p -> p));
         Map<String, Double> scores = new HashMap<>();
         for (Behavior b : mine) {
@@ -537,7 +549,7 @@ public class RecommendationService {
     @Transactional(readOnly = true)
     public List<Recommendation> hotList(int limit) {
         LocalDateTime hotSince = LocalDateTime.now().minusDays(HOT_WINDOW_DAYS);
-        List<Product> products = productRepository.findAll();
+        List<Product> products = catalog();
         List<Behavior> hotWindow = behaviorRepository.findByCreatedAtAfterOrderByCreatedAtDesc(hotSince);
         Map<Long, Double> hot = new HashMap<>();
         buildHot(hotWindow, hot);

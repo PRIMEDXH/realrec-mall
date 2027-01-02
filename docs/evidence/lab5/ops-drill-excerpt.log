@@ -1,0 +1,30 @@
+# ops-drill run 53263729560 (2027-01-02, ubuntu-latest, workflow ops-drill)
+===== 1) 旧版（exp4-final 镜像）首次启动 =====
+healthy after 3 probes (~6s)
+old_ready_seconds=5
+2027-01-02T07:04:19.430Z  INFO 7 --- [realrec-mall] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8080 (http) with context path '/'
+2027-01-02T07:04:19.438Z  INFO 7 --- [realrec-mall] [           main] c.realrec.mall.RealRecMallApplication    : Started RealRecMallApplication in 3.412 seconds (process running for 3.807)
+===== 2) 旧版写入业务数据：注册用户 drill070414、登录、点击埋点 =====
+register_status=302
+login_status=302
+behavior_status=200
+===== 3) 新版（实验五镜像）接管同一数据卷 =====
+healthy after 3 probes (~6s)
+new_ready_seconds=4
+new_login_old_user_status=302 (302 表示旧数据仍在)
+new_experiment_copy=重启保留（单实例）
+===== 4) 模拟故障版本：PORT 配置错误导致启动失败 =====
+bad_health_http=000 (000 表示不可用)
+bad_status=Exited (1) 6 seconds ago
+===== 5) 回滚到旧版镜像，复用同一数据卷 =====
+healthy after 3 probes (~6s)
+rollback_ready_seconds=4
+rollback_login_old_user_status=302 (302 表示回滚后数据完整)
+rollback_health={"status":"UP"}
+===== 6) 备份：拷贝 H2 数据文件 =====
+-rw-r--r-- 1 runner runner 102400 Jan  2 07:04 backup/realrec.mv.db
+57d43f7ef9cd48791d128a020f02424470b07a44bf59671046aae9403cffc499  backup/realrec.mv.db
+===== 7) 恢复演练：用备份启动全新实例 =====
+healthy after 4 probes (~8s)
+restored_login_old_user_status=302 (302 表示备份恢复成功)
+restored_health={"status":"UP"}

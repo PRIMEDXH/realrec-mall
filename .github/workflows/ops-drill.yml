@@ -1,0 +1,107 @@
+name: ops-drill
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ feature/2024210531-lab5 ]
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  drill:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 构建实验五镜像
+        run: docker build -t realrec:lab5 .
+
+      - name: 拉取实验四线上镜像（回滚目标）
+        run: docker pull ghcr.io/primedxh/realrec-mall@sha256:d6b402a3fa0df5a5aba6b7d3d2d55a6328f439ef9767919ede27f0ee75d80998
+
+      - name: 回滚演练：旧版 → 写入数据 → 新版 → 故障版本 → 回滚旧版
+        run: |
+          set -euo pipefail
+          OLD=ghcr.io/primedxh/realrec-mall@sha256:d6b402a3fa0df5a5aba6b7d3d2d55a6328f439ef9767919ede27f0ee75d80998
+          NEW=realrec:lab5
+          DRILL_USER="drill$(date +%H%M%S)"
+          docker volume create realrec-drill-data >/dev/null
+
+          wait_up() {
+            for i in $(seq 1 45); do
+              code=$(curl -s -o /dev/null -w '%{http_code}' -m 3 http://127.0.0.1:18080/health || true)
+              if [ "$code" = "200" ]; then echo "healthy after ${i} probes (~$((i*2))s)"; return 0; fi
+              sleep 2
+            done
+            echo "HEALTH FAILED"; docker logs "$1" | tail -40 || true; return 1
+          }
+
+          echo "===== 1) 旧版（exp4-final 镜像）首次启动 ====="
+          t0=$(date +%s)
+          docker run -d --name old -p 18080:8080 -v realrec-drill-data:/app/data "$OLD" >/dev/null
+          wait_up old
+          echo "old_ready_seconds=$(( $(date +%s) - t0 ))"
+          docker logs old 2>&1 | grep -E "Started RealRecMallApplication|Seeded|Tomcat started" | tail -3
+
+          echo "===== 2) 旧版写入业务数据：注册用户 ${DRILL_USER}、登录、点击埋点 ====="
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:18080/register \
+            --data-urlencode "username=${DRILL_USER}" --data-urlencode "password=drill123" --data-urlencode "nickname=回滚演练")
+          echo "register_status=${code}"
+          code=$(curl -s -c /tmp/cj.txt -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:18080/login \
+            --data-urlencode "username=${DRILL_USER}" --data-urlencode "password=drill123")
+          echo "login_status=${code}"
+          code=$(curl -s -b /tmp/cj.txt -o /dev/null -w '%{http_code}' -H "Content-Type: application/json" \
+            -X POST http://127.0.0.1:18080/api/behaviors -d '{"productId":1,"type":"CLICK","source":"drill"}')
+          echo "behavior_status=${code}"
+
+          echo "===== 3) 新版（实验五镜像）接管同一数据卷 ====="
+          docker rm -f old >/dev/null
+          t0=$(date +%s)
+          docker run -d --name new -p 18080:8080 -v realrec-drill-data:/app/data "$NEW" >/dev/null
+          wait_up new
+          echo "new_ready_seconds=$(( $(date +%s) - t0 ))"
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:18080/login \
+            --data-urlencode "username=${DRILL_USER}" --data-urlencode "password=drill123")
+          echo "new_login_old_user_status=${code} (302 表示旧数据仍在)"
+          echo -n "new_experiment_copy="
+          curl -s http://127.0.0.1:18080/team/experiment | grep -o "重启保留[^<]*" | head -1 || true
+
+          echo "===== 4) 模拟故障版本：PORT 配置错误导致启动失败 ====="
+          docker rm -f new >/dev/null
+          docker run -d --name bad -p 18080:8080 -v realrec-drill-data:/app/data -e PORT=notaport "$NEW" >/dev/null || true
+          sleep 8
+          code=$(curl -s -o /dev/null -w '%{http_code}' -m 3 http://127.0.0.1:18080/health || true)
+          echo "bad_health_http=${code:-000} (000 表示不可用)"
+          docker ps -a --filter name=bad --format 'bad_status={{.Status}}'
+          docker logs bad 2>&1 | tail -4 || true
+          docker rm -f bad >/dev/null || true
+
+          echo "===== 5) 回滚到旧版镜像，复用同一数据卷 ====="
+          t0=$(date +%s)
+          docker run -d --name rollback -p 18080:8080 -v realrec-drill-data:/app/data "$OLD" >/dev/null
+          wait_up rollback
+          echo "rollback_ready_seconds=$(( $(date +%s) - t0 ))"
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:18080/login \
+            --data-urlencode "username=${DRILL_USER}" --data-urlencode "password=drill123")
+          echo "rollback_login_old_user_status=${code} (302 表示回滚后数据完整)"
+          echo "rollback_health=$(curl -s http://127.0.0.1:18080/health)"
+
+          echo "===== 6) 备份：拷贝 H2 数据文件 ====="
+          mkdir -p backup restore-data
+          docker cp rollback:/app/data/realrec.mv.db backup/realrec.mv.db
+          ls -l backup/realrec.mv.db
+          sha256sum backup/realrec.mv.db
+
+          echo "===== 7) 恢复演练：用备份启动全新实例 ====="
+          docker rm -f rollback >/dev/null
+          cp backup/realrec.mv.db restore-data/realrec.mv.db
+          docker run -d --name restored -p 18080:8080 -v "$PWD/restore-data:/app/data" "$NEW" >/dev/null
+          wait_up restored
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:18080/login \
+            --data-urlencode "username=${DRILL_USER}" --data-urlencode "password=drill123")
+          echo "restored_login_old_user_status=${code} (302 表示备份恢复成功)"
+          echo "restored_health=$(curl -s http://127.0.0.1:18080/health)"
+          docker rm -f restored >/dev/null
+          echo "DRILL_DONE user=${DRILL_USER}"

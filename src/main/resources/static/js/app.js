@@ -16,10 +16,26 @@
             headers: {'Content-Type': 'application/json'},
             body: JSON.stringify({productId: Number(productId), type: type, source: source || 'web'})
         });
+        if (res.status === 401) {
+            const err = new Error('login required');
+            err.loginRequired = true;
+            throw err;
+        }
         if (!res.ok) {
             throw new Error('request failed');
         }
         return res.json();
+    }
+
+    function handleBehaviorError(err) {
+        if (err && err.loginRequired) {
+            toast('请先登录后再操作');
+            setTimeout(function () {
+                window.location.href = '/login?next=' + encodeURIComponent(window.location.pathname);
+            }, 700);
+            return;
+        }
+        toast('操作失败，请稍后再试');
     }
 
     function updateFavoriteBadge(delta) {
@@ -51,10 +67,10 @@
                 if (data.ok) {
                     fav.classList.toggle('on', data.favorite);
                     updateFavoriteBadge(data.favorite ? 1 : -1);
-                    toast(data.favorite ? (data.guest ? '已收藏到演示账号' : '已加入收藏') : '已取消收藏');
+                    toast(data.favorite ? '已加入收藏' : '已取消收藏');
                 }
             } catch (e) {
-                toast('操作失败，请稍后再试');
+                handleBehaviorError(e);
             }
             return;
         }
@@ -67,7 +83,7 @@
             try {
                 const data = await postBehavior(id, 'DISLIKE', 'web');
                 if (data.ok) {
-                    toast(data.guest ? '已减少此类推荐（演示账号）' : '已减少此类推荐');
+                    toast('已减少此类推荐');
                     const card = dislike.closest('.pcard');
                     if (card) {
                         card.style.transition = 'opacity .2s, transform .2s';
@@ -79,7 +95,7 @@
                     }
                 }
             } catch (e) {
-                toast('操作失败，请稍后再试');
+                handleBehaviorError(e);
             }
         }
     });

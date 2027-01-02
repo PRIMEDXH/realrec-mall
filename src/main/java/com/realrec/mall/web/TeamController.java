@@ -267,6 +267,15 @@ public class TeamController {
     @PostMapping("/models/activate")
     public String activateModel(@RequestParam String key, HttpSession session,
                                 RedirectAttributes redirectAttributes) {
+        if (!userService.isLoggedIn(session)) {
+            return "redirect:/login?next=/team/models";
+        }
+        boolean exists = servingConfigService.models().stream().anyMatch(m -> m.key().equals(key));
+        if (!exists) {
+            redirectAttributes.addFlashAttribute("teamMessage",
+                    "模型不存在：" + key + "，线上模型保持不变。");
+            return "redirect:/team/models";
+        }
         servingConfigService.activate(key);
         session.setAttribute(ServingConfigService.SESSION_VARIANT, "A");
         redirectAttributes.addFlashAttribute("teamMessage",
