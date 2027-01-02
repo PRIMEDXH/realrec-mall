@@ -62,7 +62,7 @@ public class ApiController {
             return ResponseEntity.badRequest().body(Map.of("ok", false, "message", "未知行为类型"));
         }
         User me = userService.currentUser(session);
-        if (me == null) {
+        if (me == null || !userService.isLoggedIn(session)) {
             return ResponseEntity.status(401).body(Map.of("ok", false, "message", "请先登录"));
         }
         boolean favorite;
@@ -83,7 +83,7 @@ public class ApiController {
         result.put("favorite", favorite);
         result.put("type", type.name());
         result.put("label", type.getLabel());
-        result.put("guest", !userService.isLoggedIn(session));
+        result.put("guest", false);
         return ResponseEntity.ok(result);
     }
 

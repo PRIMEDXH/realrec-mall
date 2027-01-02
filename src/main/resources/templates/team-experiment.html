@@ -82,7 +82,7 @@
                 <span>曝光 = 首页推荐渲染</span>
                 <span>点击 = 推荐卡点击</span>
                 <span>CTR = 点击 / 曝光</span>
-                <span>进程内计数，重启重置</span>
+                <span>已落库 experiment_metric，重启保留（单实例）</span>
             </div>
             <form th:action="@{/team/experiment/toggle}" method="post" style="margin-top:14px">
                 <button class="btn primary" type="submit">切换我的实验分组</button>
@@ -99,7 +99,7 @@
             <div class="kv"><span>核心指标</span><b>推荐卡点击率 CTR</b></div>
             <div class="kv"><span>保护指标</span><b>类目覆盖 · 计算耗时</b></div>
             <div class="kv"><span>决策规则</span><b>样本 ≥ 10 且 CTR 领先</b></div>
-            <p class="team-footnote" style="margin-top:10px">当前结论只基于本机进程内的演示样本；真实系统还需置信区间与显著性检验。</p>
+            <p class="team-footnote" style="margin-top:10px">当前结论基于本机已落库的演示样本（单实例）；真实系统还需置信区间与显著性检验。</p>
         </div>
     </section>
 </main>

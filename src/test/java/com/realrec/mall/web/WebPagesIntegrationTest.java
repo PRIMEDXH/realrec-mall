@@ -69,13 +69,18 @@ class WebPagesIntegrationTest {
         mockMvc.perform(get("/team/mobile").param("scene", "night")).andExpect(status().isOk());
         mockMvc.perform(get("/team/models")).andExpect(status().isOk());
         mockMvc.perform(post("/team/models/activate").param("key", "v2"))
+                .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/login?next=/team/models"));
+        MockHttpSession session = new MockHttpSession();
+        mockMvc.perform(post("/login").param("username", "demo").param("password", "demo123").session(session))
+                .andExpect(status().is3xxRedirection());
+        mockMvc.perform(post("/team/models/activate").param("key", "v2").session(session))
                 .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/team/models"));
-        mockMvc.perform(get("/team/models")).andExpect(status().isOk());
-        mockMvc.perform(get("/team/experiment")).andExpect(status().isOk());
-        mockMvc.perform(post("/team/models/activate").param("key", "not-exist"))
-                .andExpect(status().is3xxRedirection());
-        mockMvc.perform(post("/team/models/activate").param("key", "v1"))
-                .andExpect(status().is3xxRedirection());
+        mockMvc.perform(get("/team/models").session(session)).andExpect(status().isOk());
+        mockMvc.perform(get("/team/experiment").session(session)).andExpect(status().isOk());
+        mockMvc.perform(post("/team/models/activate").param("key", "not-exist").session(session))
+                .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/team/models"));
+        mockMvc.perform(post("/team/models/activate").param("key", "v1").session(session))
+                .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/team/models"));
     }
 
     @Test

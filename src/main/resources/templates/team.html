@@ -107,7 +107,7 @@
             <span>约 5 分钟</span>
         </div>
         <p>先由 A 打开实时特征快照，说明用户与商品特征如何拼接；B 展示三路召回候选与融合排序；C 切换 A/B 分组，回到首页观察权重变化；D 在手机框内切换通勤 / 午休 / 夜间场景；E 将任意模型版本上线，回到首页验证线上模型已切换。</p>
-        <p class="team-footnote">说明：课程分工表中的 Redis、Faiss、MLflow 等为规划技术栈；本演示以 Spring Boot + Thymeleaf 单栈实现对应能力，指标与分桶均为进程内实时计算。</p>
+        <p class="team-footnote">说明：课程分工表中的 Redis、Faiss、MLflow 等为规划技术栈；本演示以 Spring Boot + Thymeleaf 单栈实现对应能力，分桶在会话内计算，A/B 曝光与点击已落库 experiment_metric 持久化。</p>
     </section>
 </main>
 
