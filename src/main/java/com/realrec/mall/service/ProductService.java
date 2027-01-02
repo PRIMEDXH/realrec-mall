@@ -28,13 +28,25 @@ public class ProductService {
 
     private final ProductRepository productRepository;
 
+    /** 商品目录在运行期只读（仅启动时由 DataSeeder 写入），首次读取后缓存在内存。 */
+    private volatile List<Product> catalog;
+
     public ProductService(ProductRepository productRepository) {
         this.productRepository = productRepository;
     }
 
+    private List<Product> catalog() {
+        List<Product> current = catalog;
+        if (current == null) {
+            current = List.copyOf(productRepository.findAll());
+            catalog = current;
+        }
+        return current;
+    }
+
     @Transactional(readOnly = true)
     public List<Product> all() {
-        return productRepository.findAll();
+        return catalog();
     }
 
     @Transactional(readOnly = true)
@@ -44,7 +56,7 @@ public class ProductService {
 
     @Transactional(readOnly = true)
     public List<Category> categories() {
-        List<Product> all = productRepository.findAll();
+        List<Product> all = catalog();
         List<Category> result = new ArrayList<>();
         for (String[] def : CATEGORY_DEFS) {
             long count = all.stream().filter(p -> p.getCategoryKey().equals(def[0])).count();
@@ -57,7 +69,7 @@ public class ProductService {
     public List<Product> query(String category, String q, String sort) {
         String key = category == null ? "" : category.trim();
         String keyword = q == null ? "" : q.trim().toLowerCase();
-        List<Product> list = productRepository.findAll().stream()
+        List<Product> list = catalog().stream()
                 .filter(p -> key.isEmpty() || p.getCategoryKey().equals(key))
                 .filter(p -> keyword.isEmpty()
                         || p.getName().toLowerCase().contains(keyword)

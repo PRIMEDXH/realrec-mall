@@ -1,0 +1,197 @@
+{
+  "url": "http://127.0.0.1:8090",
+  "label": "baseline-exp4-final",
+  "duration_s": 8.0,
+  "results": [
+    {
+      "path": "/api/recommendations?limit=8",
+      "concurrency": 1,
+      "duration_s": 8.0,
+      "requests": 2286,
+      "success": 2286,
+      "errors": 0,
+      "error_rate_pct": 0.0,
+      "rps": 285.7,
+      "avg_ms": 3.5,
+      "p50_ms": 3.1,
+      "p95_ms": 6.3,
+      "p99_ms": 13.0,
+      "max_ms": 29.8,
+      "statuses": {
+        "200": 2286
+      },
+      "scenario": "api"
+    },
+    {
+      "path": "/api/recommendations?limit=8",
+      "concurrency": 10,
+      "duration_s": 8.0,
+      "requests": 24255,
+      "success": 24255,
+      "errors": 0,
+      "error_rate_pct": 0.0,
+      "rps": 3030.8,
+      "avg_ms": 3.3,
+      "p50_ms": 2.9,
+      "p95_ms": 5.6,
+      "p99_ms": 8.5,
+      "max_ms": 38.9,
+      "statuses": {
+        "200": 24255
+      },
+      "scenario": "api"
+    },
+    {
+      "path": "/api/recommendations?limit=8",
+      "concurrency": 25,
+      "duration_s": 8.01,
+      "requests": 31246,
+      "success": 31246,
+      "errors": 0,
+      "error_rate_pct": 0.0,
+      "rps": 3902.7,
+      "avg_ms": 6.4,
+      "p50_ms": 6.0,
+      "p95_ms": 10.7,
+      "p99_ms": 14.3,
+      "max_ms": 51.8,
+      "statuses": {
+        "200": 31246
+      },
+      "scenario": "api"
+    },
+    {
+      "path": "/api/recommendations?limit=8",
+      "concurrency": 50,
+      "duration_s": 8.01,
+      "requests": 31059,
+      "success": 31059,
+      "errors": 0,
+      "error_rate_pct": 0.0,
+      "rps": 3876.9,
+      "avg_ms": 12.8,
+      "p50_ms": 11.8,
+      "p95_ms": 24.6,
+      "p99_ms": 32.7,
+      "max_ms": 61.7,
+      "statuses": {
+        "200": 31059
+      },
+      "scenario": "api"
+    },
+    {
+      "path": "/",
+      "concurrency": 1,
+      "duration_s": 8.01,
+      "requests": 416,
+      "success": 416,
+      "errors": 0,
+      "error_rate_pct": 0.0,
+      "rps": 52.0,
+      "avg_ms": 19.2,
+      "p50_ms": 15.3,
+      "p95_ms": 36.5,
+      "p99_ms": 41.2,
+      "max_ms": 59.1,
+      "statuses": {
+        "200": 416
+      },
+      "scenario": "home"
+    },
+    {
+      "path": "/",
+      "concurrency": 10,
+      "duration_s": 8.03,
+      "requests": 3045,
+      "success": 3045,
+      "errors": 0,
+      "error_rate_pct": 0.0,
+      "rps": 379.2,
+      "avg_ms": 26.3,
+      "p50_ms": 25.2,
+      "p95_ms": 36.3,
+      "p99_ms": 39.8,
+      "max_ms": 54.1,
+      "statuses": {
+        "200": 3045
+      },
+      "scenario": "home"
+    },
+    {
+      "path": "/",
+      "concurrency": 25,
+      "duration_s": 8.03,
+      "requests": 3921,
+      "success": 3921,
+      "errors": 0,
+      "error_rate_pct": 0.0,
+      "rps": 488.1,
+      "avg_ms": 51.1,
+      "p50_ms": 50.8,
+      "p95_ms": 61.0,
+      "p99_ms": 66.0,
+      "max_ms": 81.3,
+      "statuses": {
+        "200": 3921
+      },
+      "scenario": "home"
+    },
+    {
+      "path": "/team/recall",
+      "concurrency": 1,
+      "duration_s": 8.0,
+      "requests": 2365,
+      "success": 2365,
+      "errors": 0,
+      "error_rate_pct": 0.0,
+      "rps": 295.6,
+      "avg_ms": 3.4,
+      "p50_ms": 3.1,
+      "p95_ms": 3.7,
+      "p99_ms": 9.0,
+      "max_ms": 28.5,
+      "statuses": {
+        "200": 2365
+      },
+      "scenario": "recall"
+    },
+    {
+      "path": "/team/recall",
+      "concurrency": 10,
+      "duration_s": 8.01,
+      "requests": 10471,
+      "success": 10471,
+      "errors": 0,
+      "error_rate_pct": 0.0,
+      "rps": 1307.2,
+      "avg_ms": 7.6,
+      "p50_ms": 6.6,
+      "p95_ms": 12.8,
+      "p99_ms": 24.7,
+      "max_ms": 43.4,
+      "statuses": {
+        "200": 10471
+      },
+      "scenario": "recall"
+    },
+    {
+      "path": "/team/recall",
+      "concurrency": 25,
+      "duration_s": 8.01,
+      "requests": 14482,
+      "success": 14482,
+      "errors": 0,
+      "error_rate_pct": 0.0,
+      "rps": 1808.3,
+      "avg_ms": 13.8,
+      "p50_ms": 13.5,
+      "p95_ms": 19.3,
+      "p99_ms": 21.6,
+      "max_ms": 40.9,
+      "statuses": {
+        "200": 14482
+      },
+      "scenario": "recall"
+    }
+  ]
+}

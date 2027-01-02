@@ -35,6 +35,12 @@ public class ExperimentMetric {
         this.modelKey = modelKey;
     }
 
+    public ExperimentMetric(String modelKey, long exposures, long clicks) {
+        this.modelKey = modelKey;
+        this.exposures = exposures;
+        this.clicks = clicks;
+    }
+
     public Long getId() {
         return id;
     }
